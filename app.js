@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
   const fmt = L.fmt;
 
   let S = null;                 // stato dell'app (salvato in IndexedDB)
@@ -15,7 +15,7 @@
     schedaWeek: null, schedaEdit: false,
     calc: { load: '', reps: '', rpe: 10, step: 2.5, exId: '', half: false, sel: null },
     pct1rm: '', plate: { load: '', bar: 20 }, warm: { load: '', reps: 5, bar: 20, step: 5 },
-    sessionMenu: null, warmOpen: {}, noteOpen: {}, preview: null, previewOpen: null
+    sessionMenu: null, sessOpen: null, warmOpen: {}, noteOpen: {}, preview: null, previewOpen: null
   };
   let rest = null;              // { end, total, label, fired, firedAt }
   let tickHandle = null;
@@ -269,34 +269,34 @@
   // ---------- Mappa del corpo ----------
   const BODY = {
     front: {
-      neutral: ['<circle cx="60" cy="18" r="12"/>', '<rect x="54" y="28" width="12" height="9" rx="3"/>',
-        '<rect x="16" y="90" width="10" height="30" rx="5"/>', '<rect x="94" y="90" width="10" height="30" rx="5"/>',
-        '<circle cx="21" cy="125" r="4.5"/>', '<circle cx="99" cy="125" r="4.5"/>',
-        '<rect x="42" y="101" width="36" height="11" rx="5"/>',
-        '<rect x="41" y="169" width="14" height="36" rx="7"/>', '<rect x="65" y="169" width="14" height="36" rx="7"/>'],
-      parts: [['Trapezi', 'path', 'd="M49 37h22l10 6H39z"'],
+      neutral: ['<circle cx="60" cy="18" r="12"/>', '<circle cx="21" cy="125" r="4.5"/>', '<circle cx="99" cy="125" r="4.5"/>',
+        '<rect x="43" y="101" width="34" height="11" rx="5"/>',
+        '<rect x="43.5" y="169" width="12" height="36" rx="6"/>', '<rect x="64.5" y="169" width="12" height="36" rx="6"/>'],
+      parts: [['Collo', 'rect', 'x="54" y="28" width="12" height="9" rx="3"'],
+        ['Trapezi', 'path', 'd="M49 37h22l10 6H39z"'],
         ['Deltoidi laterali', 'ellipse', 'cx="25" cy="52" rx="4.5" ry="10"'], ['Deltoidi laterali', 'ellipse', 'cx="95" cy="52" rx="4.5" ry="10"'],
         ['Deltoidi anteriori', 'ellipse', 'cx="35" cy="49" rx="8" ry="9.5"'], ['Deltoidi anteriori', 'ellipse', 'cx="85" cy="49" rx="8" ry="9.5"'],
         ['Petto', 'rect', 'x="42.5" y="44" width="16.5" height="20" rx="6"'], ['Petto', 'rect', 'x="61" y="44" width="16.5" height="20" rx="6"'],
         ['Bicipiti', 'rect', 'x="17" y="62" width="11" height="26" rx="5.5"'], ['Bicipiti', 'rect', 'x="92" y="62" width="11" height="26" rx="5.5"'],
+        ['Avambracci', 'rect', 'x="16" y="90" width="10" height="30" rx="5"'], ['Avambracci', 'rect', 'x="94" y="90" width="10" height="30" rx="5"'],
         ['Addominali', 'rect', 'x="47" y="67" width="26" height="32" rx="6"'],
-        ['Quadricipiti', 'rect', 'x="40" y="114" width="14.5" height="52" rx="7"'], ['Quadricipiti', 'rect', 'x="65.5" y="114" width="14.5" height="52" rx="7"'],
-        ['Adduttori', 'rect', 'x="55.5" y="115" width="3.5" height="30" rx="1.75"'], ['Adduttori', 'rect', 'x="61" y="115" width="3.5" height="30" rx="1.75"']]
+        ['Quadricipiti', 'rect', 'x="42" y="114" width="14" height="51" rx="7"'], ['Quadricipiti', 'rect', 'x="64" y="114" width="14" height="51" rx="7"'],
+        ['Adduttori', 'path', 'd="M56 117v24q-5-6-6-20q3-3 6-4z"'], ['Adduttori', 'path', 'd="M64 117v24q5-6 6-20q-3-3-6-4z"']]
     },
     back: {
-      neutral: ['<circle cx="60" cy="18" r="12"/>', '<rect x="54" y="28" width="12" height="9" rx="3"/>',
-        '<rect x="16" y="90" width="10" height="30" rx="5"/>', '<rect x="94" y="90" width="10" height="30" rx="5"/>',
-        '<circle cx="21" cy="125" r="4.5"/>', '<circle cx="99" cy="125" r="4.5"/>'],
-      parts: [['Trapezi', 'path', 'd="M49 36h22l11 8-14 16h-16L38 44z"'],
+      neutral: ['<circle cx="60" cy="18" r="12"/>', '<circle cx="21" cy="125" r="4.5"/>', '<circle cx="99" cy="125" r="4.5"/>'],
+      parts: [['Collo', 'rect', 'x="54" y="28" width="12" height="9" rx="3"'],
+        ['Trapezi', 'path', 'd="M49 36h22l11 8-14 16h-16L38 44z"'],
         ['Deltoidi laterali', 'ellipse', 'cx="25" cy="52" rx="4.5" ry="10"'], ['Deltoidi laterali', 'ellipse', 'cx="95" cy="52" rx="4.5" ry="10"'],
         ['Deltoidi posteriori', 'ellipse', 'cx="35" cy="49" rx="8" ry="9.5"'], ['Deltoidi posteriori', 'ellipse', 'cx="85" cy="49" rx="8" ry="9.5"'],
         ['Dorsali', 'path', 'd="M43 60q8 1 14 4v27q-9-3-12-11z"'], ['Dorsali', 'path', 'd="M77 60q-8 1-14 4v27q9-3 12-11z"'],
         ['Tricipiti', 'rect', 'x="17" y="62" width="11" height="26" rx="5.5"'], ['Tricipiti', 'rect', 'x="92" y="62" width="11" height="26" rx="5.5"'],
+        ['Avambracci', 'rect', 'x="16" y="90" width="10" height="30" rx="5"'], ['Avambracci', 'rect', 'x="94" y="90" width="10" height="30" rx="5"'],
         ['Lombari', 'rect', 'x="50" y="88" width="20" height="12" rx="4"'],
-        ['Abduttori', 'ellipse', 'cx="38" cy="110" rx="3" ry="8"'], ['Abduttori', 'ellipse', 'cx="82" cy="110" rx="3" ry="8"'],
+        ['Abduttori', 'ellipse', 'cx="39" cy="110" rx="3" ry="8"'], ['Abduttori', 'ellipse', 'cx="81" cy="110" rx="3" ry="8"'],
         ['Glutei', 'ellipse', 'cx="50.5" cy="112" rx="9.5" ry="11"'], ['Glutei', 'ellipse', 'cx="69.5" cy="112" rx="9.5" ry="11"'],
-        ['Femorali', 'rect', 'x="41" y="126" width="16" height="39" rx="7.5"'], ['Femorali', 'rect', 'x="63" y="126" width="16" height="39" rx="7.5"'],
-        ['Polpacci', 'rect', 'x="42" y="169" width="14" height="34" rx="7"'], ['Polpacci', 'rect', 'x="64" y="169" width="14" height="34" rx="7"']]
+        ['Femorali', 'rect', 'x="42" y="126" width="14" height="39" rx="7"'], ['Femorali', 'rect', 'x="64" y="126" width="14" height="39" rx="7"'],
+        ['Polpacci', 'rect', 'x="43" y="169" width="13" height="34" rx="6.5"'], ['Polpacci', 'rect', 'x="64" y="169" width="13" height="34" rx="6.5"']]
     }
   };
   function muscleFill(v, lo, hi) { return !v ? 'var(--track)' : v < lo ? C.yellow : v <= hi ? C.orange : C.pink; }
@@ -315,30 +315,30 @@
   // ---------- Pittogrammi dei giorni ----------
   // Figure originali, tratti pieni e arrotondati. fg = figura, ac = dischi.
   const PICTO = {
-    push: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <path d="M8 47h36M13 47v9M40 47v9" stroke-width="4"/>
-        <path d="M20 40h19l8 5 3 11" stroke-width="6.5"/>
-        <path d="M23 39l2-16" stroke-width="5.5"/>
-        <path d="M6 22h40" stroke-width="3"/></g>
-      <circle cx="14" cy="39" r="5.5" fill="${fg}"/><circle cx="8" cy="22" r="7" fill="${ac}"/><circle cx="44" cy="22" r="7" fill="${ac}"/>`,
+    push: (fg, ac) => `<path d="M5 51h54" stroke="${ac}" stroke-width="3" stroke-linecap="round"/>
+      <g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M18 33l37 14" stroke-width="7"/>
+        <path d="M22 35l-1 14" stroke-width="5.5"/></g>
+      <circle cx="12" cy="30" r="6" fill="${fg}"/>`,
     pull: (fg, ac) => `<path d="M6 7h52" stroke="${ac}" stroke-width="4" stroke-linecap="round"/>
       <g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
         <path d="M19 8l7 19M45 8l-7 19M26 27h12" stroke-width="5.5"/>
         <path d="M32 27v15" stroke-width="7"/>
         <path d="M32 42l-5 8 3 8M32 42l5 8-3 8" stroke-width="5.5"/></g>
       <circle cx="32" cy="19" r="6" fill="${fg}"/>`,
-    legs: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <path d="M27 21l-6 17" stroke-width="7"/>
-        <path d="M21 38h16l-2 17h7" stroke-width="6"/>
-        <path d="M27 23l20 2" stroke-width="5.5"/></g>
-      <path d="M14 15h22" stroke="${ac}" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="30" cy="11" r="6" fill="${fg}"/>`,
+    legs: (fg, ac) => `<path d="M40 40h18M54 40v13" stroke="${ac}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M4 54h38" stroke="${ac}" stroke-width="3" stroke-linecap="round"/>
+      <g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M25 18l1 17" stroke-width="7"/>
+        <path d="M26 35l-12 3v15" stroke-width="5.5"/>
+        <path d="M26 35l8 12 10-7" stroke-width="5.5"/>
+        <path d="M25 21l-2 12" stroke-width="5"/></g>
+      <circle cx="25" cy="10" r="6" fill="${fg}"/>`,
     upper: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <path d="M8 9h48" stroke-width="3"/>
-        <path d="M21 10l5 16M43 10l-5 16M26 26h12" stroke-width="5.5"/>
-        <path d="M32 26v16" stroke-width="7"/>
-        <path d="M32 42l-6 15M32 42l6 15" stroke-width="5.5"/></g>
-      <circle cx="32" cy="18" r="6" fill="${fg}"/><circle cx="9" cy="9" r="7" fill="${ac}"/><circle cx="55" cy="9" r="7" fill="${ac}"/>`,
+        <path d="M8 47h36M13 47v9M40 47v9" stroke-width="4"/>
+        <path d="M20 40h19l8 5 3 11" stroke-width="6.5"/>
+        <path d="M25 39V24" stroke-width="5.5"/></g>
+      <circle cx="14" cy="39" r="5.5" fill="${fg}"/><circle cx="25" cy="17" r="10" fill="${ac}"/><circle cx="25" cy="17" r="3" fill="${fg}"/>`,
     lower: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
         <path d="M25 23h14" stroke-width="5.5"/>
         <path d="M32 22v18" stroke-width="7"/>
@@ -402,6 +402,7 @@
   function migrate() {
     S.settings = Object.assign(D.defaultSettings(), S.settings || {});
     S.bodyweight = S.bodyweight || [];
+    const defs = D.exercisesMap(); for (const id in defs) if (!S.exercises[id]) S.exercises[id] = defs[id];
     S.sessions = S.sessions || [];
     if (!S.block) S.block = { programId: S.programs[0] && S.programs[0].id, startDate: null, currentWeek: 1 };
   }
@@ -607,7 +608,7 @@
     const day = p && p.days.find(d => d.id === dayId);
     const wk = S.block.currentWeek || 1;
     const entries = day ? day.items.map(it => makeEntry(it.exId, it.weeks[wk - 1] || it.weeks[it.weeks.length - 1], it)) : [];
-    ui.preview = null; ui.noteOpen = {};
+    ui.preview = null; ui.noteOpen = {}; ui.sessOpen = null;
     S.active = { id: D.uid(), date: L.todayISO(), dayId: day ? day.id : null, week: day ? wk : null, startedAt: Date.now(), entries, notes: '' };
     unlockAudio();
     save(true);
@@ -620,7 +621,7 @@
   function viewSession() {
     const a = S.active;
     const title = a.dayId ? sessionTitle(a) : 'Seduta libera';
-    const cards = a.entries.map((e, i) => sessionCard(e, i)).join('');
+    const cards = a.entries.length ? `<div class="pv-list">${a.entries.map((e, i) => sessionCard(e, i)).join('')}</div>` : '';
     return `
       <div class="row between"><div><h1 style="margin-bottom:0">${esc(title)}</h1>
         <small>${a.week ? weekLabel(program(), a.week) + ' · ' : ''}${dateIT(a.date)}</small></div>
@@ -705,12 +706,19 @@
       </div>${ui.noteOpen[i + ':' + j] || s.note ? `<input type="text" class="set-note" data-set="${i}:${j}:note" value="${esc(s.note || '')}" placeholder="Nota della serie ${j + 1}">` : ''}`).join('');
 
     const menuOpen = ui.sessionMenu === i;
-    return `<div class="card ex-card ${allDone ? 'alldone' : ''}" id="ex-${i}">
-      <div class="row between"><h3 class="grow">${esc(ex.name)}</h3>
-        <div class="row">
+    const open = ui.sessOpen === i;
+    const tShort = t ? `${t.sets} × ${t.reps || '?'}${t.load != null && (!isReps || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}` : 'Libero';
+    const doneSets = e.sets.filter(s => s.done).map(s => ({ load: num(s.load), reps: num(s.reps) }));
+    const status = allDone ? `<span class="up">${ICON.check}</span> ${esc(setsString(ex, doneSets))}` : doneCount ? `${doneCount}/${e.sets.length} serie · ${esc(setsString(ex, doneSets))}` : tShort;
+    const head = `<div class="pv-row" data-act="sessToggle" data-e="${i}"><span class="pv-n">${String(i + 1).padStart(2, '0')}</span>
+        <div class="grow"><div class="pv-name">${esc(ex.name)}</div><div class="pv-short">${status}</div></div>
+        <span class="pv-chev">${open ? '−' : '+'}</span></div>`;
+    if (!open) return `<div class="pv-item sess ${allDone ? 'done' : ''}" id="ex-${i}">${head}</div>`;
+    return `<div class="pv-item sess open ${allDone ? 'done' : ''}" id="ex-${i}">${head}<div class="sess-body">
+      <div class="row" style="justify-content:flex-end;gap:6px">
           <button class="btn icon small" data-act="showMedia" data-ex="${e.exId}" aria-label="Video">${ICON.play}</button>
-          <button class="btn icon small" data-act="sessionMenu" data-e="${i}">⋯</button>
-        </div></div>
+          <button class="btn icon small" data-act="sessionMenu" data-e="${i}" aria-label="Altre azioni">⋯</button>
+        </div>
       ${menuOpen ? `<div class="chips" style="margin:8px 0">
           ${!isReps ? `<span class="chip ${ui.warmOpen[i] ? 'on' : ''}" data-act="toggleWarm" data-e="${i}">Riscaldamento</span>` : ''}
           ${ex.tempo && ex.tempo.length ? `<span class="chip" data-act="openMetro" data-ex="${e.exId}">Metronomo</span>` : ''}
@@ -732,7 +740,7 @@
         <button class="btn small ghost" data-act="startRestManual" data-e="${i}">${ICON.timer} ${mmss(restFor(ex))}</button>
       </div>
       ${after}
-    </div>`;
+    </div></div>`;
   }
 
   function toggleSet(i, j) {
@@ -1133,7 +1141,7 @@
         <small>Serie dure a settimana per muscolo (i secondari contano mezza serie). Fascia indicativa per l'ipertrofia: ${lo}-${hi}. Tocca un muscolo per i suoi esercizi.</small>
       </div>
       <h2>Esercizi per gruppo</h2>
-      <div class="chips scroll">${D.MUSCLES.filter(m => groups.includes(m)).map(m => `<span class="chip ${ui.progMuscle === m ? 'on' : ''}" data-act="pickMuscle" data-m="${esc(m)}">${esc(m)} <span style="opacity:.7">${fmt(spm[m] || 0)}</span></span>`).join('')}</div>
+      <div class="chips scroll" id="muscleChips">${[ui.progMuscle].concat(D.MUSCLES.filter(m => groups.includes(m) && m !== ui.progMuscle)).filter(Boolean).map(m => `<span class="chip ${ui.progMuscle === m ? 'on' : ''}" data-act="pickMuscle" data-m="${esc(m)}">${esc(m)} <span style="opacity:.7">${fmt(spm[m] || 0)}</span></span>`).join('')}</div>
       <div class="card" style="margin-top:8px">${rows || `<div class="empty">Nessun dato per ${esc(ui.progMuscle || '')}</div>`}
         ${rows ? '<small>1RM stimato migliore del blocco (ripetizioni totali per gli esercizi a corpo libero) e variazione dall\'inizio del blocco.</small>' : ''}</div>
       <div id="exDetail">${ui.progEx ? exerciseDetailHTML(S.exercises[ui.progEx]) : ''}</div>
@@ -1638,19 +1646,33 @@
       <div id="exPickList">${exPickList('')}</div>
       <button class="btn block" data-act="newExercise" style="margin-top:10px">+ Nuovo esercizio</button>`);
   }
+  function groupedByMuscle(list, rowFn, idPrefix) {
+    const groups = {};
+    for (const e of list) { const m = (e.primary || [])[0] || 'Altro'; (groups[m] = groups[m] || []).push(e); }
+    return D.MUSCLES.concat(['Altro']).filter(m => groups[m]).map(m => `<h2 ${idPrefix ? `id="${idPrefix}${L.normalize(m).replace(/ /g, '-')}"` : ''} style="margin:18px 0 4px">${esc(m)} <span style="opacity:.6">${groups[m].length}</span></h2>${groups[m].map(rowFn).join('')}`).join('');
+  }
+  function libraryList(q) {
+    const n = L.normalize(q);
+    const list = exList().filter(e => !n || L.normalize(e.name + ' ' + (e.aliases || []).join(' ')).includes(n));
+    if (!list.length) return '<div class="empty">Nessun esercizio trovato</div>';
+    const TYPE = { fond: 'fondamentale', multi: 'multiarticolare', iso: 'isolamento' };
+    return groupedByMuscle(list, e => `<div class="list-item" data-act="editExercise" data-id="${e.id}" style="cursor:pointer"><div class="grow">${esc(e.name)}<br>
+      <small>${TYPE[e.type] || ''} · ${esc(e.equip)}${(e.primary || []).length > 1 || (e.secondary || []).length ? ' · ' + esc((e.primary || []).slice(1).concat(e.secondary || []).join(', ')) : ''}</small></div><span class="muted">›</span></div>`, 'lib-');
+  }
   function exPickList(q) {
     const n = L.normalize(q);
     const ms = pickExerciseModal.muscles, ex0 = pickExerciseModal.exclude;
     const list = exList().filter(e => e.id !== ex0 && (!ms || (e.primary || []).some(m => ms.includes(m))) && (!n || L.normalize(e.name + ' ' + (e.aliases || []).join(' ')).includes(n)));
     if (!list.length) return '<div class="empty">Nessun esercizio dello stesso gruppo. Creane uno nuovo.</div>';
-    return list
-      .map(e => `<div class="list-item" data-act="pickEx" data-id="${e.id}" style="cursor:pointer"><div class="grow">${esc(e.name)}<br><small>${esc((e.primary || []).join(', '))}</small></div></div>`).join('');
+    return groupedByMuscle(list, e => `<div class="list-item" data-act="pickEx" data-id="${e.id}" style="cursor:pointer"><div class="grow">${esc(e.name)}<br><small>${esc((e.primary || []).concat(e.secondary || []).join(', '))}</small></div></div>`);
   }
 
   // ======================================================================
   // Azioni (click)
   // ======================================================================
   const A = {
+    sessToggle(el) { const i = +el.dataset.e; ui.sessOpen = ui.sessOpen === i ? null : i; ui.sessionMenu = null; haptic(); renderKeepScroll();
+      if (ui.sessOpen === i) setTimeout(() => { const c = $('#ex-' + i); if (c && c.getBoundingClientRect().top < 70) c.scrollIntoView({ behavior: 'smooth' }); }, 30); },
     previewDay(el) { ui.preview = el.dataset.day; ui.previewOpen = null; render(); window.scrollTo(0, 0); },
     previewToggle(el) { const k = +el.dataset.k; ui.previewOpen = ui.previewOpen === k ? null : k; haptic(); renderKeepScroll(); },
     previewBack() { ui.preview = null; render(); window.scrollTo(0, 0); },
@@ -1721,11 +1743,11 @@
     moveEx(el) {
       const i = +el.dataset.e, d = +el.dataset.d, arr = S.active.entries, j = i + d;
       if (j < 0 || j >= arr.length) return;
-      [arr[i], arr[j]] = [arr[j], arr[i]]; ui.sessionMenu = j; ui.warmOpen = {}; save(); renderKeepScroll();
+      [arr[i], arr[j]] = [arr[j], arr[i]]; ui.sessionMenu = j; ui.sessOpen = j; ui.warmOpen = {}; save(); renderKeepScroll();
     },
     async removeEx(el) {
       if (!(await confirmBox('Togliere questo esercizio dalla seduta di oggi?', 'Togli'))) return;
-      S.active.entries.splice(+el.dataset.e, 1); ui.sessionMenu = null; ui.warmOpen = {}; save(); renderKeepScroll();
+      S.active.entries.splice(+el.dataset.e, 1); ui.sessionMenu = null; ui.sessOpen = null; ui.warmOpen = {}; save(); renderKeepScroll();
     },
     replaceEx(el) {
       const i = +el.dataset.e;
@@ -1737,7 +1759,7 @@
     },
     addExToSession() {
       pickExerciseModal('Aggiungi esercizio', id => {
-        S.active.entries.push(makeEntry(id, null, null)); closeModal(); save(); render();
+        S.active.entries.push(makeEntry(id, null, null)); ui.sessOpen = S.active.entries.length - 1; closeModal(); save(); render();
         setTimeout(() => { const c = $('#ex-' + (S.active.entries.length - 1)); c && c.scrollIntoView({ behavior: 'smooth' }); }, 50);
       });
     },
@@ -1894,9 +1916,11 @@
     },
     library() {
       openModal(`<div class="sheet-head"><h2>Libreria esercizi</h2><button class="btn icon small" data-act="closeModal">${ICON.x}</button></div>
-        ${exList().map(e => `<div class="list-item" data-act="editExercise" data-id="${e.id}" style="cursor:pointer"><div class="grow">${esc(e.name)}<br>
-        <small>${esc((e.primary || []).join(', '))} · ${{ fond: 'fondamentale', multi: 'multiarticolare', iso: 'isolamento' }[e.type]}</small></div><span class="muted">›</span></div>`).join('')}`);
+        <input type="text" id="libSearch" placeholder="Cerca un esercizio" autocomplete="off">
+        <div class="chips scroll" style="margin:10px 0">${D.MUSCLES.map(m => `<span class="chip" data-act="libJump" data-m="${esc(m)}">${esc(m)}</span>`).join('')}</div>
+        <div id="libList">${libraryList('')}</div>`);
     },
+    libJump(el) { const h = document.getElementById('lib-' + L.normalize(el.dataset.m).replace(/ /g, '-')); h && h.scrollIntoView({ behavior: 'smooth' }); },
     newExercise() { exerciseModal(null); },
     editExercise(el) { exerciseModal(el.dataset.id); },
     toggleChip(el) { el.classList.toggle('on'); },
@@ -2023,6 +2047,7 @@
     if (el.dataset.set) onSetInput(el, false);
     if (el.dataset.bindActive && S.active) { S.active[el.dataset.bindActive] = el.value; save(); }
     if (el.id === 'exSearch') $('#exPickList').innerHTML = exPickList(el.value);
+    if (el.id === 'libSearch') $('#libList').innerHTML = libraryList(el.value);
   });
 
   function onSetInput(el, commit) {

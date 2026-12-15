@@ -5,9 +5,9 @@
 (function (root) {
   'use strict';
 
-  const MUSCLES = ['Petto', 'Dorsali', 'Deltoidi anteriori', 'Deltoidi laterali', 'Deltoidi posteriori',
-    'Bicipiti', 'Tricipiti', 'Quadricipiti', 'Femorali', 'Glutei', 'Adduttori', 'Abduttori',
-    'Polpacci', 'Lombari', 'Trapezi', 'Addominali'];
+  const MUSCLES = ['Petto', 'Dorsali', 'Trapezi', 'Deltoidi anteriori', 'Deltoidi laterali', 'Deltoidi posteriori',
+    'Bicipiti', 'Tricipiti', 'Avambracci', 'Quadricipiti', 'Femorali', 'Glutei', 'Adduttori', 'Abduttori',
+    'Polpacci', 'Lombari', 'Addominali', 'Collo'];
 
   const MACHINE_FROM = null; // data da cui valgono i dati di macchine e cavi (si imposta per esercizio)
 
@@ -68,6 +68,144 @@
     ex('stacco', 'Stacco da terra', { aliases: ['stacco', 'stacco da terra', 'deadlift'], primary: ['Glutei', 'Femorali'], secondary: ['Lombari', 'Quadricipiti', 'Trapezi'], type: 'fond', equip: 'bilanciere', step: 5, bar: 20 }),
   ];
 
+  // ---------- Libreria estesa (The Muscle Ladder + classici + corpo libero) ----------
+  // [id, nome, primari, secondari, tipo, attrezzo, opzioni]
+  const P = 'Petto', DO = 'Dorsali', DA = 'Deltoidi anteriori', DL = 'Deltoidi laterali', DP = 'Deltoidi posteriori',
+    BI = 'Bicipiti', TR = 'Tricipiti', Q = 'Quadricipiti', F = 'Femorali', G = 'Glutei', AD = 'Adduttori', AB = 'Abduttori',
+    PO = 'Polpacci', LO = 'Lombari', TP = 'Trapezi', ADD = 'Addominali', AV = 'Avambracci', CO = 'Collo';
+  const MORE = [
+    // Petto
+    ['panca_stretta', 'Panca presa stretta', [TR, P], [DA], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['panca_incl_bil', 'Panca inclinata bilanciere', [P], [DA, TR], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['panca_decl', 'Panca declinata', [P], [TR], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['panca_man', 'Panca piana manubri', [P], [DA, TR], 'multi', 'manubri'],
+    ['chest_press', 'Chest press macchina', [P], [DA, TR], 'multi', 'macchina', { step: 5 }],
+    ['panca_multipower', 'Panca al multipower', [P], [DA, TR], 'multi', 'multipower', { step: 5, bar: 0 }],
+    ['croci_man', 'Croci manubri', [P], [DA], 'iso', 'manubri', { step: 2 }],
+    ['croci_cavi_bassi', 'Croci ai cavi dal basso', [P], [DA], 'iso', 'cavo', { step: 2 }],
+    ['pullover_man', 'Pullover manubrio', [P, DO], [], 'iso', 'manubri'],
+    ['flessioni_classiche', 'Flessioni', [P], [TR, DA], 'multi', 'corpo', { loadType: 'reps' }],
+    ['flessioni_elastico', 'Flessioni con elastico', [P], [TR, DA], 'multi', 'corpo', { loadType: 'reps' }],
+    ['flessioni_diamante', 'Flessioni diamante', [TR, P], [DA], 'multi', 'corpo', { loadType: 'reps' }],
+    ['flessioni_arciere', 'Flessioni arciere', [P], [TR, DA], 'multi', 'corpo', { loadType: 'reps' }],
+    ['dip_anelli', 'Dip agli anelli', [P, TR], [DA], 'multi', 'corpo', { bw: true }],
+    // Dorsali e schiena
+    ['trazioni_supine', 'Trazioni presa supina (chin-up)', [DO, BI], [DP], 'multi', 'corpo', { bw: true }],
+    ['trazioni_cl', 'Trazioni a corpo libero', [DO], [BI, DP], 'multi', 'corpo', { loadType: 'reps' }],
+    ['lat_machine', 'Lat machine', [DO], [BI, DP], 'multi', 'cavo', { step: 5 }],
+    ['lat_machine_stretta', 'Lat machine presa stretta', [DO], [BI], 'multi', 'cavo', { step: 5 }],
+    ['pulldown_singolo', 'Pulldown a un braccio', [DO], [BI], 'multi', 'cavo', { step: 2 }],
+    ['pendlay', 'Rematore Pendlay', [DO, TP], [DP, BI, LO], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['tbar_appoggio', 'T-bar row con appoggio', [TP, DO], [DP, BI], 'multi', 'macchina', { step: 5 }],
+    ['pulley', 'Pulley (rematore al cavo basso)', [DO, TP], [BI, DP], 'multi', 'cavo', { step: 5 }],
+    ['rematore_macchina', 'Rematore alla macchina', [DO, TP], [BI, DP], 'multi', 'macchina', { step: 5 }],
+    ['rematore_panca_incl', 'Rematore manubri su panca inclinata', [TP, DO], [DP], 'multi', 'manubri'],
+    ['pullover_braccia_tese', 'Pullover al cavo a braccia tese', [DO], [], 'iso', 'cavo', { step: 3 }],
+    ['lat_pull_in', 'Lat pull-in al cavo', [DO], [], 'iso', 'cavo', { step: 2 }],
+    ['rematore_inverso', 'Rematore inverso (australian pull-up)', [DO, TP], [BI, DP], 'multi', 'corpo', { loadType: 'reps' }],
+    ['muscle_up', 'Muscle-up', [DO, TR], [P, BI], 'multi', 'corpo', { loadType: 'reps' }],
+    ['front_lever', 'Front lever (tenuta in secondi)', [DO], [ADD], 'iso', 'corpo', { loadType: 'reps', notes: 'Le ripetizioni sono i secondi di tenuta' }],
+    ['back_lever', 'Back lever (tenuta in secondi)', [DO, BI], [P], 'iso', 'corpo', { loadType: 'reps', notes: 'Le ripetizioni sono i secondi di tenuta' }],
+    // Spalle
+    ['lento_seduto', 'Lento avanti seduto', [DA], [TR, DL], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['shoulder_press_man', 'Shoulder press manubri', [DA], [TR, DL], 'multi', 'manubri'],
+    ['shoulder_press_macchina', 'Shoulder press macchina', [DA], [TR, DL], 'multi', 'macchina', { step: 5 }],
+    ['arnold_press', 'Arnold press', [DA], [DL, TR], 'multi', 'manubri'],
+    ['alzate_laterali', 'Alzate laterali manubri', [DL], [], 'iso', 'manubri', { step: 2 }],
+    ['tirate_bil', 'Tirate al mento bilanciere', [DL, TP], [], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['tirate_cavo', 'Tirate al mento al cavo', [DL, TP], [], 'multi', 'cavo', { step: 3 }],
+    ['alzate_frontali', 'Alzate frontali', [DA], [], 'iso', 'manubri', { step: 2 }],
+    ['alzate_posteriori', 'Alzate posteriori a busto flesso', [DP], [TP], 'iso', 'manubri', { step: 2 }],
+    ['reverse_pec_deck', 'Reverse pec deck', [DP], [TP], 'iso', 'macchina', { step: 5 }],
+    ['face_pull', 'Face pull alla corda', [DP, TP], [], 'iso', 'cavo', { step: 3 }],
+    ['band_pull_apart', 'Band pull-apart', [DP], [TP], 'iso', 'corpo', { loadType: 'reps' }],
+    ['pike_push_up', 'Pike push-up', [DA], [TR], 'multi', 'corpo', { loadType: 'reps' }],
+    ['verticale_flessioni', 'Flessioni in verticale', [DA, TR], [TP], 'multi', 'corpo', { loadType: 'reps' }],
+    // Bicipiti
+    ['curl_bil', 'Curl bilanciere', [BI], [AV], 'iso', 'bilanciere', { step: 5 }],
+    ['curl_ez', 'Curl bilanciere EZ', [BI], [AV], 'iso', 'bilanciere', { step: 2.5 }],
+    ['curl_man', 'Curl manubri', [BI], [AV], 'iso', 'manubri', { step: 2 }],
+    ['curl_martello', 'Curl a martello', [BI, AV], [], 'iso', 'manubri', { step: 2 }],
+    ['curl_panca_scott', 'Curl alla panca Scott', [BI], [], 'iso', 'bilanciere', { step: 2.5 }],
+    ['curl_cavo', 'Curl al cavo', [BI], [], 'iso', 'cavo', { step: 2 }],
+    ['curl_concentrato', 'Curl concentrato', [BI], [], 'iso', 'manubri', { step: 2 }],
+    ['curl_spider', 'Spider curl', [BI], [], 'iso', 'manubri', { step: 2 }],
+    // Tricipiti
+    ['skull_crusher', 'French press (skull crusher)', [TR], [], 'iso', 'bilanciere', { step: 2.5 }],
+    ['estensioni_testa_man', 'Estensioni sopra la testa manubrio', [TR], [], 'iso', 'manubri', { step: 2 }],
+    ['pushdown', 'Pushdown al cavo', [TR], [], 'iso', 'cavo', { step: 3 }],
+    ['pushdown_corda', 'Pushdown alla corda', [TR], [], 'iso', 'cavo', { step: 3 }],
+    ['kickback_cavo', 'Kickback al cavo', [TR], [], 'iso', 'cavo', { step: 2 }],
+    ['jm_press', 'JM press', [TR], [P], 'multi', 'bilanciere', { step: 2.5, bar: 20 }],
+    ['dip_panca', 'Dip tra due panche', [TR], [P, DA], 'multi', 'corpo', { loadType: 'reps' }],
+    // Avambracci
+    ['wrist_curl', 'Wrist curl manubri', [AV], [], 'iso', 'manubri', { step: 2 }],
+    ['wrist_ext', 'Estensioni del polso manubri', [AV], [], 'iso', 'manubri', { step: 2 }],
+    ['curl_inverso', 'Curl inverso', [AV, BI], [], 'iso', 'bilanciere', { step: 2.5 }],
+    ['farmer', 'Farmer walk', [AV, TP], [ADD], 'multi', 'manubri', { notes: 'Ripetizioni = passi o secondi' }],
+    ['dead_hang', 'Dead hang (tenuta in secondi)', [AV], [DO], 'iso', 'corpo', { loadType: 'reps', notes: 'Le ripetizioni sono i secondi di tenuta' }],
+    // Trapezi e collo
+    ['scrollate_bil', 'Scrollate bilanciere', [TP], [AV], 'iso', 'bilanciere', { step: 5 }],
+    ['scrollate_man', 'Scrollate manubri', [TP], [AV], 'iso', 'manubri'],
+    ['neck_curl', 'Neck curl con disco', [CO], [], 'iso', 'corpo', { step: 2.5 }],
+    ['neck_ext', 'Estensioni del collo con disco', [CO], [TP], 'iso', 'corpo', { step: 2.5 }],
+    ['neck_harness', 'Estensioni del collo con imbragatura', [CO], [TP], 'iso', 'corpo', { step: 2.5 }],
+    // Quadricipiti
+    ['front_squat', 'Front squat', [Q], [G, ADD], 'fond', 'bilanciere', { step: 5, bar: 20 }],
+    ['squat_multipower', 'Squat al multipower', [Q], [G, AD], 'multi', 'multipower', { step: 5, bar: 0 }],
+    ['hack_squat', 'Hack squat', [Q], [G], 'multi', 'macchina', { step: 5 }],
+    ['pressa', 'Leg press (pressa)', [Q], [G, AD], 'multi', 'macchina', { step: 10 }],
+    ['pendulum', 'Pendulum squat', [Q], [G], 'multi', 'macchina', { step: 5 }],
+    ['affondi_bil', 'Affondi con bilanciere', [Q, G], [AD], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['affondi_man', 'Affondi con manubri', [Q, G], [AD], 'multi', 'manubri'],
+    ['affondi_camminati', 'Affondi camminati', [Q, G], [AD], 'multi', 'manubri'],
+    ['step_up', 'Step-up', [Q, G], [], 'multi', 'manubri'],
+    ['leg_ext', 'Leg extension', [Q], [], 'iso', 'macchina', { step: 5 }],
+    ['sissy_squat', 'Sissy squat', [Q], [], 'iso', 'corpo', { loadType: 'reps' }],
+    ['pistol', 'Pistol squat', [Q, G], [AD], 'multi', 'corpo', { loadType: 'reps' }],
+    ['bulgaro_cl', 'Squat bulgaro a corpo libero', [Q, G], [AD], 'multi', 'corpo', { loadType: 'reps' }],
+    ['squat_cl', 'Squat a corpo libero', [Q], [G], 'multi', 'corpo', { loadType: 'reps' }],
+    ['jump_squat', 'Squat jump', [Q, G], [PO], 'multi', 'corpo', { loadType: 'reps' }],
+    // Femorali
+    ['leg_curl_sdraiato', 'Leg curl sdraiato', [F], [PO], 'iso', 'macchina', { step: 5 }],
+    ['nordic_curl', 'Nordic curl', [F], [], 'iso', 'corpo', { loadType: 'reps' }],
+    ['glute_ham', 'Glute-ham raise', [F], [G], 'iso', 'corpo', { loadType: 'reps' }],
+    ['good_morning', 'Good morning', [F, LO], [G], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['stacco_gambe_tese', 'Stacco a gambe tese', [F], [G, LO], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['rdl_man', 'Stacchi rumeni manubri', [F, G], [LO], 'multi', 'manubri'],
+    ['rdl_una_gamba', 'Stacco rumeno a una gamba', [F, G], [LO], 'multi', 'manubri'],
+    // Glutei
+    ['stacco_sumo', 'Stacco sumo', [G, AD], [F, Q, LO], 'fond', 'bilanciere', { step: 5, bar: 20 }],
+    ['hip_thrust', 'Hip thrust bilanciere', [G], [F], 'multi', 'bilanciere', { step: 5, bar: 20 }],
+    ['hip_thrust_macchina', 'Hip thrust macchina', [G], [F], 'multi', 'macchina', { step: 5 }],
+    ['hip_thrust_una_gamba', 'Hip thrust a una gamba', [G], [F], 'multi', 'corpo', { loadType: 'reps' }],
+    ['glute_bridge', 'Ponte glutei', [G], [F], 'iso', 'corpo', { loadType: 'reps' }],
+    ['back_ext_45', 'Back extension 45°', [LO, G], [F], 'iso', 'corpo'],
+    ['reverse_hyper', 'Reverse hyperextension', [G, LO], [F], 'iso', 'macchina', { step: 5 }],
+    ['kickback_glutei', 'Kickback glutei al cavo', [G], [], 'iso', 'cavo', { step: 2 }],
+    ['abduttori_macchina', 'Abductor machine', [AB], [G], 'iso', 'macchina', { step: 5 }],
+    ['copenhagen', 'Copenhagen plank', [AD], [ADD], 'iso', 'corpo', { loadType: 'reps', notes: 'Le ripetizioni sono i secondi di tenuta' }],
+    // Polpacci
+    ['calf_piedi', 'Calf raise in piedi', [PO], [], 'iso', 'macchina', { step: 5 }],
+    ['calf_seduto', 'Calf raise seduto', [PO], [], 'iso', 'macchina', { step: 5 }],
+    ['calf_pressa', 'Calf alla pressa', [PO], [], 'iso', 'macchina', { step: 10 }],
+    ['calf_una_gamba', 'Calf raise a una gamba', [PO], [], 'iso', 'corpo', { loadType: 'reps' }],
+    // Addominali
+    ['crunch_cavo', 'Crunch al cavo', [ADD], [], 'iso', 'cavo', { step: 5 }],
+    ['leg_raise', 'Leg raise alla sbarra', [ADD], [], 'iso', 'corpo', { loadType: 'reps' }],
+    ['sit_up_declinato', 'Sit-up declinato con disco', [ADD], [], 'iso', 'corpo', { step: 2.5 }],
+    ['plank', 'Plank (secondi)', [ADD], [], 'iso', 'corpo', { loadType: 'reps', notes: 'Le ripetizioni sono i secondi di tenuta' }],
+    ['plank_llpt', 'Plank con retroversione del bacino', [ADD], [], 'iso', 'corpo', { loadType: 'reps', notes: 'Le ripetizioni sono i secondi di tenuta' }],
+    ['ab_wheel', 'Ab wheel (ruota)', [ADD], [DO], 'iso', 'corpo', { loadType: 'reps' }],
+    ['l_sit', 'L-sit (secondi)', [ADD], [TR], 'iso', 'corpo', { loadType: 'reps', notes: 'Le ripetizioni sono i secondi di tenuta' }],
+    ['dragon_flag', 'Dragon flag', [ADD], [DO], 'iso', 'corpo', { loadType: 'reps' }],
+    ['hollow', 'Hollow body hold (secondi)', [ADD], [], 'iso', 'corpo', { loadType: 'reps', notes: 'Le ripetizioni sono i secondi di tenuta' }],
+    ['pallof', 'Pallof press', [ADD], [], 'iso', 'cavo', { step: 2 }]
+  ];
+  for (const [id, name, primary, secondary, type, equip, o] of MORE) {
+    EXERCISES.push(ex(id, name, Object.assign({ primary, secondary, type, equip }, o || {})));
+  }
+
   function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 
   function defaultSettings() {
@@ -112,7 +250,7 @@
     return st;
   }
 
-  const Data = { MUSCLES, MACHINE_FROM, emptyState, defaultSettings, uid };
+  const Data = { MUSCLES, MACHINE_FROM, emptyState, defaultSettings, uid, exercisesMap };
   root.Data = Data;
   if (typeof module !== 'undefined' && module.exports) module.exports = Data;
 })(typeof window !== 'undefined' ? window : globalThis);

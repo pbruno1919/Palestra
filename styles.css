@@ -363,3 +363,9 @@ table.t td.hl { background: var(--orange); color: #fff; font-weight: 700; }
 .set-n.has::after { content: ''; position: absolute; top: 8px; right: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); }
 .set-note { margin: 6px 0 0 26px; width: calc(100% - 26px) !important; min-height: 38px !important; font-size: 14px !important; padding: 6px 10px !important; }
 .ex-card h3 { font-size: 22px; }
+
+/* Seduta a tendina */
+.pv-item.sess.done .pv-name { color: var(--muted); }
+.pv-item.sess.done .pv-n { opacity: .45; }
+.pv-item.sess .pv-short svg { width: 15px; height: 15px; display: inline; vertical-align: -2px; }
+.sess-body { padding: 0 2px 16px; cursor: default; }
