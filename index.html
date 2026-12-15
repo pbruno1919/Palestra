@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1014">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Palestra</title>
+  <meta name="claude:search" content="Web app per la palestra da usare sul telefono: scheda di allenamento per settimane, registro delle serie con timer dei recuperi e vibrazione, metronomo per il tempo di esecuzione. Grafici dei progressi per esercizio, calcolatore RPE e 1RM, calcolatore dischi e riscaldamento. Tema scuro con accento arancione, tipo un workout tracker o gym log.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="timerbar"></div>
+  <main id="main" class="wrap"></main>
+  <nav class="bottom" id="nav"></nav>
+  <div id="modal"><div class="backdrop" data-act="closeModal"></div><div class="sheet"><div class="inner" id="modalInner"></div></div></div>
+  <div id="toast"></div>
+  <input type="file" id="fileInput" hidden>
+  <script src="vendor/chart.umd.js"></script>
+  <script src="logic.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
