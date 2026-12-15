@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.3.0';
+  const VERSION = '1.4.0';
   const fmt = L.fmt;
 
   let S = null;                 // stato dell'app (salvato in IndexedDB)
@@ -108,10 +108,20 @@
     }
     return groups.map(g => (ex && ex.bw ? (g.load ? '+' + fmt(g.load) : 'c.l.') : fmt(g.load)) + ' × ' + g.reps.join('-')).join(' + ');
   }
+  /** "23×5 + 17×8×2" per le serie con carichi diversi */
+  function planText(ex, plan) {
+    const g = [];
+    for (const p of plan) { const l = g[g.length - 1]; if (l && l.load === p.load && l.reps === p.reps) l.n++; else g.push({ load: p.load, reps: p.reps, n: 1 }); }
+    return g.map(x => (x.n > 1 ? x.n + '×' : '') + (x.reps || '?') + ' @ ' + loadLabel(ex, x.load)).join(' + ');
+  }
   function targetString(ex, t, it) {
     if (!t) return '';
-    let s = '<b>' + t.sets + '×' + (t.reps || '?') + '</b>';
-    if (ex.loadType !== 'reps' || t.load) s += t.load != null ? ' @ <b>' + loadLabel(ex, t.load) + '</b>' : '';
+    let s;
+    if (t.plan && t.plan.length) s = '<b>' + esc(planText(ex, t.plan)) + '</b>';
+    else {
+      s = '<b>' + t.sets + '×' + (t.reps || '?') + '</b>';
+      if (ex.loadType !== 'reps' || t.load) s += t.load != null ? ' @ <b>' + loadLabel(ex, t.load) + '</b>' : '';
+    }
     if (it && it.rpe) s += ' · RPE ' + esc(it.rpe);
     s += ' · rec ' + mmss(restFor(ex));
     return s;
@@ -299,10 +309,43 @@
         ['Polpacci', 'rect', 'x="43" y="169" width="13" height="34" rx="6.5"'], ['Polpacci', 'rect', 'x="64" y="169" width="13" height="34" rx="6.5"']]
     }
   };
+  // Sagoma femminile: spalle più strette, vita stretta, fianchi e glutei più ampi, chignon.
+  const BODY_F = {
+    front: {
+      neutral: ['<circle cx="60" cy="7" r="5.5"/>', '<circle cx="60" cy="19" r="11"/>', '<circle cx="26" cy="123" r="4"/>', '<circle cx="94" cy="123" r="4"/>',
+        '<path d="M46 100h28q6 4 7 12H39q1-8 7-12z"/>',
+        '<rect x="44" y="170" width="11" height="35" rx="5.5"/>', '<rect x="65" y="170" width="11" height="35" rx="5.5"/>'],
+      parts: [['Collo', 'rect', 'x="55.5" y="29" width="9" height="8" rx="3"'],
+        ['Trapezi', 'path', 'd="M51 37h18l8 5H43z"'],
+        ['Deltoidi laterali', 'ellipse', 'cx="30" cy="51" rx="4" ry="9"'], ['Deltoidi laterali', 'ellipse', 'cx="90" cy="51" rx="4" ry="9"'],
+        ['Deltoidi anteriori', 'ellipse', 'cx="38.5" cy="48" rx="7" ry="8.5"'], ['Deltoidi anteriori', 'ellipse', 'cx="81.5" cy="48" rx="7" ry="8.5"'],
+        ['Petto', 'ellipse', 'cx="51.5" cy="54" rx="8" ry="7.5"'], ['Petto', 'ellipse', 'cx="68.5" cy="54" rx="8" ry="7.5"'],
+        ['Bicipiti', 'rect', 'x="23" y="60" width="9.5" height="25" rx="4.75"'], ['Bicipiti', 'rect', 'x="87.5" y="60" width="9.5" height="25" rx="4.75"'],
+        ['Avambracci', 'rect', 'x="22" y="88" width="9" height="30" rx="4.5"'], ['Avambracci', 'rect', 'x="89" y="88" width="9" height="30" rx="4.5"'],
+        ['Addominali', 'path', 'd="M49 64h22q-4 9-3.5 18t3.5 16H49q3.5-7 3.5-16T49 64z"'],
+        ['Quadricipiti', 'rect', 'x="40" y="113" width="16" height="53" rx="8"'], ['Quadricipiti', 'rect', 'x="64" y="113" width="16" height="53" rx="8"'],
+        ['Adduttori', 'path', 'd="M56 116v25q-5.5-6-6.5-21q3-3 6.5-4z"'], ['Adduttori', 'path', 'd="M64 116v25q5.5-6 6.5-21q-3-3-6.5-4z"']]
+    },
+    back: {
+      neutral: ['<circle cx="60" cy="7" r="5.5"/>', '<circle cx="60" cy="19" r="11"/>', '<circle cx="26" cy="123" r="4"/>', '<circle cx="94" cy="123" r="4"/>'],
+      parts: [['Collo', 'rect', 'x="55.5" y="29" width="9" height="8" rx="3"'],
+        ['Trapezi', 'path', 'd="M51 36h18l9 7-12 14h-12L42 43z"'],
+        ['Deltoidi laterali', 'ellipse', 'cx="30" cy="51" rx="4" ry="9"'], ['Deltoidi laterali', 'ellipse', 'cx="90" cy="51" rx="4" ry="9"'],
+        ['Deltoidi posteriori', 'ellipse', 'cx="38.5" cy="48" rx="7" ry="8.5"'], ['Deltoidi posteriori', 'ellipse', 'cx="81.5" cy="48" rx="7" ry="8.5"'],
+        ['Dorsali', 'path', 'd="M45 58q7 1 12 4v25q-8-3-10-10z"'], ['Dorsali', 'path', 'd="M75 58q-7 1-12 4v25q8-3 10-10z"'],
+        ['Tricipiti', 'rect', 'x="23" y="60" width="9.5" height="25" rx="4.75"'], ['Tricipiti', 'rect', 'x="87.5" y="60" width="9.5" height="25" rx="4.75"'],
+        ['Avambracci', 'rect', 'x="22" y="88" width="9" height="30" rx="4.5"'], ['Avambracci', 'rect', 'x="89" y="88" width="9" height="30" rx="4.5"'],
+        ['Lombari', 'rect', 'x="51" y="87" width="18" height="11" rx="4"'],
+        ['Abduttori', 'ellipse', 'cx="36.5" cy="110" rx="3" ry="9"'], ['Abduttori', 'ellipse', 'cx="83.5" cy="110" rx="3" ry="9"'],
+        ['Glutei', 'ellipse', 'cx="50" cy="112" rx="11.5" ry="12.5"'], ['Glutei', 'ellipse', 'cx="70" cy="112" rx="11.5" ry="12.5"'],
+        ['Femorali', 'rect', 'x="41" y="127" width="15" height="39" rx="7.5"'], ['Femorali', 'rect', 'x="64" y="127" width="15" height="39" rx="7.5"'],
+        ['Polpacci', 'rect', 'x="43" y="170" width="12" height="34" rx="6"'], ['Polpacci', 'rect', 'x="65" y="170" width="12" height="34" rx="6"']]
+    }
+  };
   function muscleFill(v, lo, hi) { return !v ? 'var(--track)' : v < lo ? C.yellow : v <= hi ? C.orange : C.pink; }
   function bodyMapHTML(spm, lo, hi, sel) {
     const fig = (side, label) => {
-      const b = BODY[side];
+      const b = (S.settings.body === 'f' ? BODY_F : BODY)[side];
       return `<div><svg viewBox="0 0 120 210"><g fill="var(--card2)">${b.neutral.join('')}</g>
         ${b.parts.map(([m, tag, attrs]) => `<${tag} ${attrs} data-act="pickMuscle" data-m="${esc(m)}" fill="${muscleFill(spm[m] || 0, lo, hi)}" class="${sel === m ? 'sel' : ''}"><title>${esc(m)}: ${fmt(spm[m] || 0)} serie</title></${tag}>`).join('')}
         </svg><div class="lbl">${label}</div></div>`;
@@ -532,13 +575,13 @@
       const open = ui.previewOpen === k;
       const last = lastEntry(it.exId);
       const notes = [it.note, t && t.note, ex.notes].filter(Boolean);
-      const short = t ? `${t.sets} × ${t.reps || '?'}${t.load != null && (ex.loadType !== 'reps' || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}` : '';
+      const short = t ? (t.plan && t.plan.length ? planText(ex, t.plan) : `${t.sets} × ${t.reps || '?'}${t.load != null && (ex.loadType !== 'reps' || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}`) : '';
       let detail = '';
       if (open) {
         const setNotes = last ? (last.entry.sets || []).map((s, i) => s.note ? `<li>Serie ${i + 1}: ${esc(s.note)}</li>` : '').join('') : '';
         detail = `<div class="pv-detail">
           <div class="pv-todo"><span class="k">Da fare</span>
-            <div class="big">${t ? `${t.sets} serie × ${t.reps || '?'} rip` : 'Libero'}${t && t.load != null && (ex.loadType !== 'reps' || t.load) ? ` <span class="at">@ ${loadLabel(ex, t.load)}</span>` : ''}</div>
+            <div class="big">${t && t.plan && t.plan.length ? t.plan.map((p, n) => `<div>Serie ${n + 1}: ${p.reps || '?'} rip <span class="at">@ ${loadLabel(ex, p.load)}</span></div>`).join('') : `${t ? `${t.sets} serie × ${t.reps || '?'} rip` : 'Libero'}${t && t.load != null && (ex.loadType !== 'reps' || t.load) ? ` <span class="at">@ ${loadLabel(ex, t.load)}</span>` : ''}`}</div>
             <div class="meta">${it.rpe ? `RPE <b>${esc(it.rpe)}</b> · ` : ''}recupero <b>${mmss(restFor(ex))}</b>${ex.tempo && ex.tempo.length ? ` · tempo <b>${ex.tempo.map(x => x.sec).join('-')}</b>` : ''}</div></div>
           ${notes.length ? `<div class="pv-note">${notes.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
           <div class="pv-last"><span class="k">Ultima volta</span>
@@ -595,6 +638,14 @@
     if (ex && ex.loadType === 'reps' && load == null) load = 0;
     const nSets = (t && t.sets) || 3;
     const reps = (t && t.reps) || '';
+    if (t && t.plan && t.plan.length) {
+      return {
+        exId,
+        target: { sets: t.sets, reps: t.reps, load: t.load, note: t.note || '', rpe: it ? it.rpe : '', itemNote: it ? it.note : '', plan: t.plan },
+        sets: t.plan.map(p => ({ load: p.load == null ? (load == null ? '' : load) : p.load, reps: p.reps || reps, rpe: '', done: false })),
+        note: ''
+      };
+    }
     return {
       exId,
       target: t ? { sets: t.sets, reps: t.reps, load: t.load, note: t.note || '', rpe: it ? it.rpe : '', itemNote: it ? it.note : '' } : null,
@@ -707,7 +758,7 @@
 
     const menuOpen = ui.sessionMenu === i;
     const open = ui.sessOpen === i;
-    const tShort = t ? `${t.sets} × ${t.reps || '?'}${t.load != null && (!isReps || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}` : 'Libero';
+    const tShort = t ? (t.plan && t.plan.length ? esc(planText(ex, t.plan)) : `${t.sets} × ${t.reps || '?'}${t.load != null && (!isReps || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}`) : 'Libero';
     const doneSets = e.sets.filter(s => s.done).map(s => ({ load: num(s.load), reps: num(s.reps) }));
     const status = allDone ? `<span class="up">${ICON.check}</span> ${esc(setsString(ex, doneSets))}` : doneCount ? `${doneCount}/${e.sets.length} serie · ${esc(setsString(ex, doneSets))}` : tShort;
     const head = `<div class="pv-row" data-act="sessToggle" data-e="${i}"><span class="pv-n">${String(i + 1).padStart(2, '0')}</span>
@@ -996,7 +1047,7 @@
         const ex = S.exercises[it.exId] || { name: it.exId, loadType: 'load' };
         const t = it.weeks[wk - 1] || it.weeks[it.weeks.length - 1];
         return `<div class="list-item" ${ui.schedaEdit ? `data-act="editItem" data-d="${di}" data-i="${ii}" style="cursor:pointer"` : ''}>
-          <div class="grow"><b>${esc(ex.name)}</b><br><small>${t ? t.sets + '×' + (t.reps || '?') + (t.load != null ? ' @ ' + loadLabel(ex, t.load) : '') : ''}${it.rpe ? ' · RPE ' + esc(it.rpe) : ''}${t && t.note ? ' · ' + esc(t.note) : ''}${it.note ? ' · ' + esc(it.note) : ''}</small></div>
+          <div class="grow"><b>${esc(ex.name)}</b><br><small>${t ? (t.plan && t.plan.length ? esc(planText(ex, t.plan)) : t.sets + '×' + (t.reps || '?') + (t.load != null ? ' @ ' + loadLabel(ex, t.load) : '')) : ''}${it.rpe ? ' · RPE ' + esc(it.rpe) : ''}${t && t.note ? ' · ' + esc(t.note) : ''}${it.note ? ' · ' + esc(it.note) : ''}</small></div>
           ${ui.schedaEdit ? `<button class="btn icon small" data-act="moveItem" data-d="${di}" data-i="${ii}" data-dir="-1">↑</button><span class="muted">›</span>` : ''}
         </div>`;
       }).join('');
@@ -1416,7 +1467,9 @@
 
       <h2>Aspetto</h2>
       <div class="card"><label class="f" style="margin-top:0">Tema</label>
-        <select data-setting="theme">${[['auto', 'Automatico (come il telefono)'], ['light', 'Chiaro'], ['dark', 'Scuro']].map(([v, l]) => `<option value="${v}" ${(st.theme || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <select data-setting="theme">${[['auto', 'Automatico (come il telefono)'], ['light', 'Chiaro'], ['dark', 'Scuro']].map(([v, l]) => `<option value="${v}" ${(st.theme || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <label class="f">Sagoma della mappa muscolare</label>
+        <select data-setting="body">${[['m', 'Uomo'], ['f', 'Donna']].map(([v, l]) => `<option value="${v}" ${(st.body || 'm') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
 
       <h2>Durante la seduta</h2>
       <div class="card">
@@ -1707,12 +1760,14 @@
       openModal(`<div class="sheet-head"><h2>Benvenuto/a</h2></div>
         <label class="f">Nome</label><input type="text" id="wName">
         <label class="f">Peso corporeo (kg, facoltativo)</label><input type="text" inputmode="decimal" id="wBw">
+        <label class="f">Sagoma della mappa muscolare</label><select id="wBody"><option value="f">Donna</option><option value="m">Uomo</option></select>
         <p class="muted">Partirai con la libreria degli esercizi e una scheda vuota da riempire nella sezione Scheda.</p>
         <button class="btn primary block" data-act="welcomeEmptyGo">Inizia</button>`);
     },
     welcomeEmptyGo() {
       const st = D.emptyState($('#wName').value.trim());
       const b = num($('#wBw').value);
+      st.settings.body = $('#wBody').value;
       if (b) { st.settings.bodyweight = b; st.bodyweight.push({ date: L.todayISO(), kg: b }); }
       closeModal(); startApp(st); ui.tab = 'scheda'; ui.schedaEdit = true; renderNav(); render();
     },
@@ -1838,9 +1893,13 @@
     saveItem(el) {
       const p = program(); const d = p.days[+el.dataset.d]; const it = d.items[+el.dataset.i];
       it.exId = $('#itEx').value; it.rpe = $('#itRpe').value.trim(); it.note = $('#itNote').value.trim();
-      it.weeks = Array.from({ length: p.weeks }, (_, k) => ({
-        sets: num($('#w' + k + 's').value) || 1, reps: num($('#w' + k + 'r').value), load: num($('#w' + k + 'l').value), note: $('#w' + k + 'n').value.trim()
-      }));
+      const old = it.weeks;
+      it.weeks = Array.from({ length: p.weeks }, (_, k) => {
+        const w = { sets: num($('#w' + k + 's').value) || 1, reps: num($('#w' + k + 'r').value), load: num($('#w' + k + 'l').value), note: $('#w' + k + 'n').value.trim() };
+        const o = old[k];
+        if (o && o.plan && o.sets === w.sets && o.reps === w.reps && o.load === w.load) w.plan = o.plan;
+        return w;
+      });
       save(); closeModal(); render();
     },
     async deleteItem(el) {
@@ -2014,6 +2073,7 @@
         Notification.requestPermission().then(p => { if (p !== 'granted') { S.settings.notify = false; el.checked = false; toast('Permesso notifiche negato'); save(); } });
       }
       if (k === 'theme') { applyTheme(); render(); }
+      if (k === 'body') render();
       if (k === 'wakeLock') { if (el.checked) acquireWakeLock(); else releaseWakeLock(); }
       return save();
     }

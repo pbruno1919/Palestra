@@ -220,6 +220,7 @@
       sound: true,
       notify: false,
       theme: 'auto',
+      body: 'm',
       stallThreshold: 3,
       setsRange: [10, 20]
     };
