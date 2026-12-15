@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.4.0';
+  const VERSION = '1.5.0';
   const fmt = L.fmt;
 
   let S = null;                 // stato dell'app (salvato in IndexedDB)
@@ -159,6 +159,15 @@
   function itemFor(dayId, exId) {
     const p = program(); const d = p && p.days.find(d => d.id === dayId);
     return d ? d.items.find(i => i.exId === exId) : null;
+  }
+  function animBox(exId, small) {
+    const ex = S.exercises[exId];
+    if (!window.Anim || !Anim.has(exId, ex && ex.anim)) return '';
+    return `<div class="anim-box ${small ? 'small' : ''}" data-anim="${esc(exId)}"></div>`;
+  }
+  function mountAnims(root) {
+    if (!window.Anim) return;
+    $$('[data-anim]', root).forEach(el => { if (el.dataset.mounted) return; el.dataset.mounted = '1'; const ex = S.exercises[el.dataset.anim]; Anim.mount(el, el.dataset.anim, { key: ex && ex.anim }); });
   }
   function destroyCharts() { charts.forEach(c => { try { c.destroy(); } catch (e) {} }); charts = []; }
 
@@ -506,6 +515,7 @@
     const views = { train: viewTrain, scheda: viewScheda, prog: viewProg, tools: viewTools, more: viewMore };
     main.innerHTML = views[ui.tab]();
     if (ui.tab === 'prog') mountProgCharts();
+    mountAnims(main);
     renderTimerBar();
   }
 
@@ -587,7 +597,8 @@
           <div class="pv-last"><span class="k">Ultima volta</span>
             ${last ? `<div><b>${esc(setsString(ex, last.entry.sets))}</b> <span class="muted">· ${dateIT(last.date)}</span></div>
               ${last.entry.note ? `<div class="muted">${esc(last.entry.note)}</div>` : ''}${setNotes ? `<ul>${setNotes}</ul>` : ''}` : '<div class="muted">Mai fatto</div>'}</div>
-          <button class="btn small ghost" data-act="showMedia" data-ex="${it.exId}">${ICON.play} Video</button>
+          ${animBox(it.exId, true)}
+          <button class="btn small ghost" data-act="showMedia" data-ex="${it.exId}">${ICON.play} Video e GIF</button>
         </div>`;
       }
       return `<div class="pv-item ${open ? 'open' : ''}" data-act="previewToggle" data-k="${k}">
@@ -1152,6 +1163,9 @@
       </div>
       <label class="switch"><span>Zavorra sul peso corporeo (trazioni, dip)</span><input type="checkbox" id="exBw" ${ex.bw ? 'checked' : ''}></label>
       <label class="f">Dati validi dal (es. cambio palestra; vuoto = sempre)</label><input type="date" id="exValid" value="${ex.validFrom || ''}">
+      <label class="f">Animazione</label>
+      <select id="exAnim"><option value="">${window.Anim && Anim.MAP[ex.id] ? 'Automatica (' + esc(Anim.DEF[Anim.MAP[ex.id].split('|')[0]].name) + ')' : 'Nessuna'}</option>
+        ${window.Anim ? Object.entries(Anim.DEF).map(([k, d]) => `<option value="${k}" ${ex.anim === k ? 'selected' : ''}>${esc(d.name)}</option>`).join('') : ''}</select>
       <label class="f">Link a un video (facoltativo)</label><input type="text" id="exUrl" value="${esc(ex.mediaUrl || '')}" placeholder="https://...">
       <label class="f">Note</label><input type="text" id="exNotes" value="${esc(ex.notes || '')}">
       <div class="grid2" style="margin-top:14px">
@@ -1648,7 +1662,9 @@
     const m = await mediaUrlFor(exId);
     let body = '';
     if (m) body = m.type && m.type.startsWith('video') ? `<video class="media" src="${m.url}" autoplay loop muted playsinline></video>` : `<img class="media" src="${m.url}" alt="">`;
-    else body = `<div class="empty">Nessuna GIF per questo esercizio.<br>Caricane una dalla galleria: resta solo su questo telefono.</div>`;
+    const anim = animBox(exId);
+    if (anim) body = anim + `<div class="anim-cap">Animazione schematica · in arancione i muscoli che lavorano</div>` + body;
+    else if (!m) body = `<div class="empty">Nessuna animazione per questo esercizio.<br>Puoi caricare una tua GIF dalla galleria: resta solo su questo telefono.</div>`;
     openModal(`<div class="sheet-head"><h2>${esc(ex.name)}</h2><button class="btn icon small" data-act="closeModal">${ICON.x}</button></div>
       ${body}
       ${ex.mediaUrl ? `<a class="btn block" href="${esc(ex.mediaUrl)}" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">Apri il video collegato</a>` : ''}
@@ -1676,6 +1692,7 @@
     $('#modal .sheet').classList.toggle('full', !!full);
     $('#modal').classList.add('show');
     $('#modal .sheet').scrollTop = 0;
+    mountAnims($('#modalInner'));
   }
   function closeModal() {
     $('#modal').classList.remove('show');
@@ -2001,7 +2018,7 @@
         bar: bar === '' ? null : Number(bar),
         tempo: $('#exTempo').value.trim() ? tempoFromString($('#exTempo').value) : null,
         bw: $('#exBw').checked, validFrom: $('#exValid').value || null,
-        mediaUrl: $('#exUrl').value.trim(), notes: $('#exNotes').value.trim()
+        mediaUrl: $('#exUrl').value.trim(), notes: $('#exNotes').value.trim(), anim: $('#exAnim').value || null
       });
       save(); closeModal(); render(); toast('Esercizio salvato');
     },
