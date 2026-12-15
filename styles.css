@@ -316,3 +316,50 @@ table.t td.hl { background: var(--orange); color: #fff; font-weight: 700; }
 
 :root[data-theme="dark"] .total { background: var(--card2); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .total { background: var(--card2); } }
+
+/* Pittogrammi */
+.picto { width: 64px; height: 64px; margin: -4px 0 0 -6px; }
+.tile.pic { min-height: 132px; }
+.tile.pic .nm { font-size: 22px; }
+.tile .tick { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--navy); display: flex; align-items: center; justify-content: center; }
+.tile .tick svg { width: 16px; height: 16px; }
+.hero-picto { position: absolute; right: 6px; top: 14px; width: 118px; height: 118px; pointer-events: none; }
+.hero .t, .hero .k, .hero .s { max-width: 68%; }
+
+/* Banner di avvio */
+.go-banner { position: relative; overflow: hidden; border-radius: var(--radius); min-height: 196px; cursor: pointer; color: #fff; display: flex; align-items: flex-end; }
+.go-banner:active { transform: scale(.99); }
+.gb-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gb-picto { position: absolute; right: 14px; top: 46px; width: 86px; height: 86px; }
+.gb-txt { position: relative; padding: 16px 16px 16px; max-width: 66%; }
+.gb-k { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
+.gb-t { font-family: var(--display); font-weight: 700; font-size: 27px; line-height: 1; text-transform: uppercase; letter-spacing: .02em; margin-top: 8px; }
+.gb-m { font-size: 14px; margin-top: 8px; color: var(--yellow); font-weight: 500; }
+.gb-go { position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border-radius: 50%; background: var(--yellow); color: var(--navy); display: flex; align-items: center; justify-content: center; }
+.gb-go svg { width: 26px; height: 26px; }
+
+/* Anteprima esercizi */
+.pv-list { border-top: 2px solid var(--text); }
+.pv-item { border-bottom: 1px solid var(--line); cursor: pointer; }
+.pv-row { display: flex; align-items: center; gap: 14px; padding: 14px 2px; }
+.pv-n { font-family: var(--display); font-weight: 700; font-size: 28px; width: 38px; flex: none; }
+.pv-name { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.1; }
+.pv-short { color: var(--muted); font-size: 15px; margin-top: 2px; }
+.pv-chev { font-family: var(--display); font-size: 28px; font-weight: 300; color: var(--muted); width: 24px; text-align: center; }
+.pv-item.open .pv-name { color: var(--orange); }
+.pv-detail { padding: 0 2px 16px 52px; cursor: default; }
+.pv-detail .k, .pv-last .k { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.pv-todo .big { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.15; }
+.pv-todo .at { color: var(--orange); }
+.pv-todo .meta { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.pv-todo .meta b { color: var(--text); }
+.pv-note { background: var(--yellow); color: var(--navy); padding: 10px 12px; border-radius: var(--radius); margin: 12px 0; font-weight: 500; font-size: 15px; }
+.pv-note div + div { margin-top: 4px; }
+.pv-last { margin: 10px 0; font-size: 15px; }
+.pv-last ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+
+/* Note per serie */
+.set-n { background: transparent; border: 0; cursor: pointer; padding: 0; position: relative; height: 44px; }
+.set-n.has::after { content: ''; position: absolute; top: 8px; right: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); }
+.set-note { margin: 6px 0 0 26px; width: calc(100% - 26px) !important; min-height: 38px !important; font-size: 14px !important; padding: 6px 10px !important; }
+.ex-card h3 { font-size: 22px; }

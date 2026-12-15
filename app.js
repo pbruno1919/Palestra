@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const fmt = L.fmt;
 
   let S = null;                 // stato dell'app (salvato in IndexedDB)
@@ -15,7 +15,7 @@
     schedaWeek: null, schedaEdit: false,
     calc: { load: '', reps: '', rpe: 10, step: 2.5, exId: '', half: false, sel: null },
     pct1rm: '', plate: { load: '', bar: 20 }, warm: { load: '', reps: 5, bar: 20, step: 5 },
-    sessionMenu: null, warmOpen: {}
+    sessionMenu: null, warmOpen: {}, noteOpen: {}, preview: null, previewOpen: null
   };
   let rest = null;              // { end, total, label, fired, firedAt }
   let tickHandle = null;
@@ -269,36 +269,41 @@
   // ---------- Mappa del corpo ----------
   const BODY = {
     front: {
-      neutral: ['<circle cx="60" cy="15" r="11"/>', '<rect x="55" y="25" width="10" height="7"/>', '<rect x="21" y="87" width="10" height="26"/>', '<rect x="89" y="87" width="10" height="26"/>',
-        '<rect x="40" y="160" width="14" height="34"/>', '<rect x="66" y="160" width="14" height="34"/>'],
-      parts: [['Trapezi', 'polygon', 'points="47,32 73,32 67,37 53,37"'],
-        ['Deltoidi anteriori', 'circle', 'cx="37" cy="44" r="8"'], ['Deltoidi anteriori', 'circle', 'cx="83" cy="44" r="8"'],
-        ['Deltoidi laterali', 'rect', 'x="21" y="39" width="7" height="15"'], ['Deltoidi laterali', 'rect', 'x="92" y="39" width="7" height="15"'],
-        ['Petto', 'rect', 'x="45" y="38" width="14.5" height="20"'], ['Petto', 'rect', 'x="60.5" y="38" width="14.5" height="20"'],
-        ['Bicipiti', 'rect', 'x="22" y="57" width="10" height="28"'], ['Bicipiti', 'rect', 'x="88" y="57" width="10" height="28"'],
-        ['Addominali', 'rect', 'x="47" y="61" width="26" height="38"'],
-        ['Quadricipiti', 'rect', 'x="38" y="104" width="17" height="52"'], ['Quadricipiti', 'rect', 'x="65" y="104" width="17" height="52"'],
-        ['Adduttori', 'polygon', 'points="55.5,104 64.5,104 60,142"']]
+      neutral: ['<circle cx="60" cy="18" r="12"/>', '<rect x="54" y="28" width="12" height="9" rx="3"/>',
+        '<rect x="16" y="90" width="10" height="30" rx="5"/>', '<rect x="94" y="90" width="10" height="30" rx="5"/>',
+        '<circle cx="21" cy="125" r="4.5"/>', '<circle cx="99" cy="125" r="4.5"/>',
+        '<rect x="42" y="101" width="36" height="11" rx="5"/>',
+        '<rect x="41" y="169" width="14" height="36" rx="7"/>', '<rect x="65" y="169" width="14" height="36" rx="7"/>'],
+      parts: [['Trapezi', 'path', 'd="M49 37h22l10 6H39z"'],
+        ['Deltoidi laterali', 'ellipse', 'cx="25" cy="52" rx="4.5" ry="10"'], ['Deltoidi laterali', 'ellipse', 'cx="95" cy="52" rx="4.5" ry="10"'],
+        ['Deltoidi anteriori', 'ellipse', 'cx="35" cy="49" rx="8" ry="9.5"'], ['Deltoidi anteriori', 'ellipse', 'cx="85" cy="49" rx="8" ry="9.5"'],
+        ['Petto', 'rect', 'x="42.5" y="44" width="16.5" height="20" rx="6"'], ['Petto', 'rect', 'x="61" y="44" width="16.5" height="20" rx="6"'],
+        ['Bicipiti', 'rect', 'x="17" y="62" width="11" height="26" rx="5.5"'], ['Bicipiti', 'rect', 'x="92" y="62" width="11" height="26" rx="5.5"'],
+        ['Addominali', 'rect', 'x="47" y="67" width="26" height="32" rx="6"'],
+        ['Quadricipiti', 'rect', 'x="40" y="114" width="14.5" height="52" rx="7"'], ['Quadricipiti', 'rect', 'x="65.5" y="114" width="14.5" height="52" rx="7"'],
+        ['Adduttori', 'rect', 'x="55.5" y="115" width="3.5" height="30" rx="1.75"'], ['Adduttori', 'rect', 'x="61" y="115" width="3.5" height="30" rx="1.75"']]
     },
     back: {
-      neutral: ['<circle cx="60" cy="15" r="11"/>', '<rect x="21" y="87" width="10" height="26"/>', '<rect x="89" y="87" width="10" height="26"/>'],
-      parts: [['Trapezi', 'polygon', 'points="44,31 76,31 68,50 52,50"'],
-        ['Deltoidi posteriori', 'circle', 'cx="37" cy="44" r="8"'], ['Deltoidi posteriori', 'circle', 'cx="83" cy="44" r="8"'],
-        ['Deltoidi laterali', 'rect', 'x="21" y="39" width="7" height="15"'], ['Deltoidi laterali', 'rect', 'x="92" y="39" width="7" height="15"'],
-        ['Dorsali', 'polygon', 'points="42,52 58,52 58,86 47,80"'], ['Dorsali', 'polygon', 'points="78,52 62,52 62,86 73,80"'],
-        ['Tricipiti', 'rect', 'x="22" y="57" width="10" height="28"'], ['Tricipiti', 'rect', 'x="88" y="57" width="10" height="28"'],
-        ['Lombari', 'rect', 'x="50" y="87" width="20" height="13"'],
-        ['Abduttori', 'rect', 'x="35" y="101" width="5" height="18"'], ['Abduttori', 'rect', 'x="80" y="101" width="5" height="18"'],
-        ['Glutei', 'circle', 'cx="51" cy="112" r="10.5"'], ['Glutei', 'circle', 'cx="69" cy="112" r="10.5"'],
-        ['Femorali', 'rect', 'x="40" y="125" width="16" height="32"'], ['Femorali', 'rect', 'x="64" y="125" width="16" height="32"'],
-        ['Polpacci', 'rect', 'x="41" y="161" width="14" height="33"'], ['Polpacci', 'rect', 'x="65" y="161" width="14" height="33"']]
+      neutral: ['<circle cx="60" cy="18" r="12"/>', '<rect x="54" y="28" width="12" height="9" rx="3"/>',
+        '<rect x="16" y="90" width="10" height="30" rx="5"/>', '<rect x="94" y="90" width="10" height="30" rx="5"/>',
+        '<circle cx="21" cy="125" r="4.5"/>', '<circle cx="99" cy="125" r="4.5"/>'],
+      parts: [['Trapezi', 'path', 'd="M49 36h22l11 8-14 16h-16L38 44z"'],
+        ['Deltoidi laterali', 'ellipse', 'cx="25" cy="52" rx="4.5" ry="10"'], ['Deltoidi laterali', 'ellipse', 'cx="95" cy="52" rx="4.5" ry="10"'],
+        ['Deltoidi posteriori', 'ellipse', 'cx="35" cy="49" rx="8" ry="9.5"'], ['Deltoidi posteriori', 'ellipse', 'cx="85" cy="49" rx="8" ry="9.5"'],
+        ['Dorsali', 'path', 'd="M43 60q8 1 14 4v27q-9-3-12-11z"'], ['Dorsali', 'path', 'd="M77 60q-8 1-14 4v27q9-3 12-11z"'],
+        ['Tricipiti', 'rect', 'x="17" y="62" width="11" height="26" rx="5.5"'], ['Tricipiti', 'rect', 'x="92" y="62" width="11" height="26" rx="5.5"'],
+        ['Lombari', 'rect', 'x="50" y="88" width="20" height="12" rx="4"'],
+        ['Abduttori', 'ellipse', 'cx="38" cy="110" rx="3" ry="8"'], ['Abduttori', 'ellipse', 'cx="82" cy="110" rx="3" ry="8"'],
+        ['Glutei', 'ellipse', 'cx="50.5" cy="112" rx="9.5" ry="11"'], ['Glutei', 'ellipse', 'cx="69.5" cy="112" rx="9.5" ry="11"'],
+        ['Femorali', 'rect', 'x="41" y="126" width="16" height="39" rx="7.5"'], ['Femorali', 'rect', 'x="63" y="126" width="16" height="39" rx="7.5"'],
+        ['Polpacci', 'rect', 'x="42" y="169" width="14" height="34" rx="7"'], ['Polpacci', 'rect', 'x="64" y="169" width="14" height="34" rx="7"']]
     }
   };
   function muscleFill(v, lo, hi) { return !v ? 'var(--track)' : v < lo ? C.yellow : v <= hi ? C.orange : C.pink; }
   function bodyMapHTML(spm, lo, hi, sel) {
     const fig = (side, label) => {
       const b = BODY[side];
-      return `<div><svg viewBox="0 0 120 200"><g fill="var(--card2)">${b.neutral.join('')}</g>
+      return `<div><svg viewBox="0 0 120 210"><g fill="var(--card2)">${b.neutral.join('')}</g>
         ${b.parts.map(([m, tag, attrs]) => `<${tag} ${attrs} data-act="pickMuscle" data-m="${esc(m)}" fill="${muscleFill(spm[m] || 0, lo, hi)}" class="${sel === m ? 'sel' : ''}"><title>${esc(m)}: ${fmt(spm[m] || 0)} serie</title></${tag}>`).join('')}
         </svg><div class="lbl">${label}</div></div>`;
     };
@@ -306,6 +311,76 @@
       <div class="legend"><span><i style="background:var(--track)"></i>0</span><span><i style="background:${C.yellow}"></i>meno di ${lo}</span>
       <span><i style="background:${C.orange}"></i>${lo}-${hi}</span><span><i style="background:${C.pink}"></i>oltre ${hi}</span></div>`;
   }
+
+  // ---------- Pittogrammi dei giorni ----------
+  // Figure originali, tratti pieni e arrotondati. fg = figura, ac = dischi.
+  const PICTO = {
+    push: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M8 47h36M13 47v9M40 47v9" stroke-width="4"/>
+        <path d="M20 40h19l8 5 3 11" stroke-width="6.5"/>
+        <path d="M23 39l2-16" stroke-width="5.5"/>
+        <path d="M6 22h40" stroke-width="3"/></g>
+      <circle cx="14" cy="39" r="5.5" fill="${fg}"/><circle cx="8" cy="22" r="7" fill="${ac}"/><circle cx="44" cy="22" r="7" fill="${ac}"/>`,
+    pull: (fg, ac) => `<path d="M6 7h52" stroke="${ac}" stroke-width="4" stroke-linecap="round"/>
+      <g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M19 8l7 19M45 8l-7 19M26 27h12" stroke-width="5.5"/>
+        <path d="M32 27v15" stroke-width="7"/>
+        <path d="M32 42l-5 8 3 8M32 42l5 8-3 8" stroke-width="5.5"/></g>
+      <circle cx="32" cy="19" r="6" fill="${fg}"/>`,
+    legs: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M27 21l-6 17" stroke-width="7"/>
+        <path d="M21 38h16l-2 17h7" stroke-width="6"/>
+        <path d="M27 23l20 2" stroke-width="5.5"/></g>
+      <path d="M14 15h22" stroke="${ac}" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="30" cy="11" r="6" fill="${fg}"/>`,
+    upper: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M8 9h48" stroke-width="3"/>
+        <path d="M21 10l5 16M43 10l-5 16M26 26h12" stroke-width="5.5"/>
+        <path d="M32 26v16" stroke-width="7"/>
+        <path d="M32 42l-6 15M32 42l6 15" stroke-width="5.5"/></g>
+      <circle cx="32" cy="18" r="6" fill="${fg}"/><circle cx="9" cy="9" r="7" fill="${ac}"/><circle cx="55" cy="9" r="7" fill="${ac}"/>`,
+    lower: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M25 23h14" stroke-width="5.5"/>
+        <path d="M32 22v18" stroke-width="7"/>
+        <path d="M25 23l-2 17M39 23l2 17" stroke-width="5"/>
+        <path d="M32 40l-5 17M32 40l5 17" stroke-width="5.5"/>
+        <path d="M10 42h44" stroke-width="3"/></g>
+      <circle cx="32" cy="13" r="6" fill="${fg}"/><circle cx="10" cy="42" r="8" fill="${ac}"/><circle cx="54" cy="42" r="8" fill="${ac}"/>`,
+    free: (fg, ac) => `<g stroke="${fg}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M32 21v17" stroke-width="7"/>
+        <path d="M32 25l-14-12M32 25l14-12" stroke-width="5.5"/>
+        <path d="M32 38l-12 18M32 38l12 18" stroke-width="5.5"/></g>
+      <circle cx="32" cy="13" r="6" fill="${fg}"/><path d="M10 50l8-8M46 42l8 8" stroke="${ac}" stroke-width="3" stroke-linecap="round"/>`
+  };
+  const DAY_STYLE = {
+    upper: { bg: C.red, fg: C.white, ac: C.yellow },
+    lower: { bg: C.navy, fg: C.white, ac: C.orange },
+    push: { bg: C.orange, fg: C.white, ac: C.navy },
+    pull: { bg: C.pink, fg: C.white, ac: C.yellow },
+    legs: { bg: C.yellow, fg: C.navy, ac: C.red },
+    free: { bg: 'var(--card2)', fg: 'var(--text)', ac: C.orange }
+  };
+  function dayIcon(d) {
+    if (!d) return 'free';
+    if (d.icon && PICTO[d.icon]) return d.icon;
+    const n = L.normalize(d.name);
+    if (/upper|petto|spalle|braccia|superiore/.test(n)) return 'upper';
+    if (/lower|inferiore|glutei|posteriore/.test(n)) return 'lower';
+    if (/push|spinta/.test(n)) return 'push';
+    if (/pull|tirata|schiena|dorso/.test(n)) return 'pull';
+    if (/legs|gambe|leg/.test(n)) return 'legs';
+    return dayKind(d) === 'forza' ? 'upper' : 'free';
+  }
+  function dayStyle(d) { return DAY_STYLE[dayIcon(d)] || DAY_STYLE.free; }
+  function pictoSVG(key, fg, ac, cls) {
+    const f = PICTO[key] || PICTO.free;
+    return `<svg class="${cls || 'picto'}" viewBox="0 0 64 64" aria-hidden="true">${f(fg, ac)}</svg>`;
+  }
+  const MOTTO = {
+    forza: ['Pesante e pulito. RPE 8, non di più.', 'Poche ripetizioni, tutte perfette.', 'Oggi si alza pesante.'],
+    volume: ['Tensione, allungamento, controllo.', 'Volume fatto bene, non volume a caso.', 'ROM completo, ogni ripetizione.']
+  };
+  function motto(kind) { const a = MOTTO[kind] || MOTTO.volume; return a[new Date().getDate() % a.length]; }
 
   // ======================================================================
   // Avvio
@@ -397,6 +472,7 @@
     if (S.active) return viewSession();
     const p = program();
     if (!p) return header() + '<div class="empty">Nessuna scheda. Creane una nella sezione Scheda.</div>';
+    if (ui.preview && p.days.find(d => d.id === ui.preview)) return viewDayPreview(p.days.find(d => d.id === ui.preview));
     const wk = S.block.currentWeek || 1;
     const nextId = nextDayId();
     const next = p.days.find(d => d.id === nextId);
@@ -407,22 +483,28 @@
     }).join('');
     let hero;
     if (next) {
-      const kind = dayKind(next);
-      hero = `<div class="hero ${kind}" data-act="startDay" data-day="${next.id}">${heroDeco(kind)}
+      const st = dayStyle(next);
+      hero = `<div class="hero" style="background:${st.bg};color:${st.fg}" data-act="previewDay" data-day="${next.id}">
+        <svg class="deco" viewBox="0 0 150 150" aria-hidden="true"><circle cx="92" cy="58" r="50" fill="${st.bg === C.yellow ? C.white : C.yellow}" opacity="${st.bg === C.yellow ? .5 : 1}"/></svg>
+        ${pictoSVG(dayIcon(next), st.bg === C.yellow ? C.navy : C.navy, st.bg === C.red ? C.white : C.red, 'hero-picto')}
         <div class="k">Prossimo allenamento</div><div class="t">${esc(next.name)}</div>
         <div class="s">${esc(next.kind || '')}${next.kind ? ' · ' : ''}${next.items.length} esercizi · circa ${estMinutes(next, wk)} min</div>
-        <div class="go">Inizia ${ICON.arrow}</div></div>`;
+        <div class="go">Vedi e inizia ${ICON.arrow}</div></div>`;
     } else {
       hero = `<div class="hero libero">${heroDeco('libero')}<div class="k">Settimana ${wk} completata</div><div class="t">Fatto</div>
         <div class="s">Hai chiuso tutti gli allenamenti della settimana.</div>
         ${wk < p.weeks ? `<div class="go" data-act="nextWeek">Vai alla settimana ${wk + 1} ${ICON.arrow}</div>` : ''}</div>`;
     }
-    const tiles = p.days.map(d => {
-      const done = dayDone(d.id, wk);
-      return `<div class="tile ${done ? 'done' : ''}" data-act="startDay" data-day="${d.id}">
-        <div class="row between">${shapeSVG(dayKind(d))}${done ? `<span class="tick" style="color:var(--orange)">${ICON.check}</span>` : ''}</div>
-        <div><div class="nm">${esc(d.name)}</div><div class="sub">${esc(d.kind || '')}${d.kind ? ' · ' : ''}${d.items.length} esercizi</div></div></div>`;
-    }).join('') + `<div class="tile" data-act="startDay" data-day="">${shapeSVG('libero')}<div><div class="nm">Libera</div><div class="sub">Scegli tu gli esercizi</div></div></div>`;
+    const tile = (d) => {
+      const st = dayStyle(d); const done = dayDone(d.id, wk);
+      return `<div class="tile pic ${done ? 'done' : ''}" style="background:${st.bg};color:${st.fg};border-color:transparent" data-act="previewDay" data-day="${d.id}">
+        ${done ? `<span class="tick">${ICON.check}</span>` : ''}
+        ${pictoSVG(dayIcon(d), st.fg, st.ac)}
+        <div><div class="nm">${esc(d.name)}</div><div class="sub" style="color:inherit;opacity:.85">${esc(d.kind || '')}${d.kind ? ' · ' : ''}${d.items.length} esercizi</div></div></div>`;
+    };
+    const free = DAY_STYLE.free;
+    const tiles = p.days.map(tile).join('') + `<div class="tile pic" data-act="startDay" data-day="">${pictoSVG('free', free.fg, free.ac)}
+      <div><div class="nm">Libera</div><div class="sub">Scegli tu gli esercizi</div></div></div>`;
     const recent = S.sessions.filter(s => !s.imported).slice(-8).reverse();
     return `${header()}
       <div class="week"><div class="lab"><h2 style="margin:0">Settimana${p.deloadWeek === wk ? ' di scarico' : ''}</h2><span class="num"><b>${wk}</b> / ${p.weeks}</span></div>
@@ -434,6 +516,57 @@
       <h2>Ultime sedute</h2>
       <div class="pills">${recent.map(s => `<span class="pill" data-act="editSession" data-id="${s.id}"><b>${esc(sessionTitle(s))}</b> · ${dateIT(s.date, false)}</span>`).join('') || '<small>Ancora nessuna seduta</small>'}</div>
       <div class="row" style="margin-top:10px;gap:4px"><button class="btn small ghost" data-act="allSessions">Tutte le sedute</button><button class="btn small ghost" data-act="openWhatsApp">Importa da WhatsApp</button></div>`;
+  }
+
+  /** Anteprima di un giorno: si legge l'allenamento senza farlo partire. */
+  function viewDayPreview(d) {
+    const p = program();
+    const wk = S.block.currentWeek || 1;
+    const st = dayStyle(d);
+    const kind = dayKind(d);
+    const done = dayDone(d.id, wk);
+    const items = d.items.map((it, k) => {
+      const ex = S.exercises[it.exId] || { name: it.exId, loadType: 'load', type: 'multi' };
+      const t = it.weeks[wk - 1] || it.weeks[it.weeks.length - 1];
+      const open = ui.previewOpen === k;
+      const last = lastEntry(it.exId);
+      const notes = [it.note, t && t.note, ex.notes].filter(Boolean);
+      const short = t ? `${t.sets} × ${t.reps || '?'}${t.load != null && (ex.loadType !== 'reps' || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}` : '';
+      let detail = '';
+      if (open) {
+        const setNotes = last ? (last.entry.sets || []).map((s, i) => s.note ? `<li>Serie ${i + 1}: ${esc(s.note)}</li>` : '').join('') : '';
+        detail = `<div class="pv-detail">
+          <div class="pv-todo"><span class="k">Da fare</span>
+            <div class="big">${t ? `${t.sets} serie × ${t.reps || '?'} rip` : 'Libero'}${t && t.load != null && (ex.loadType !== 'reps' || t.load) ? ` <span class="at">@ ${loadLabel(ex, t.load)}</span>` : ''}</div>
+            <div class="meta">${it.rpe ? `RPE <b>${esc(it.rpe)}</b> · ` : ''}recupero <b>${mmss(restFor(ex))}</b>${ex.tempo && ex.tempo.length ? ` · tempo <b>${ex.tempo.map(x => x.sec).join('-')}</b>` : ''}</div></div>
+          ${notes.length ? `<div class="pv-note">${notes.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
+          <div class="pv-last"><span class="k">Ultima volta</span>
+            ${last ? `<div><b>${esc(setsString(ex, last.entry.sets))}</b> <span class="muted">· ${dateIT(last.date)}</span></div>
+              ${last.entry.note ? `<div class="muted">${esc(last.entry.note)}</div>` : ''}${setNotes ? `<ul>${setNotes}</ul>` : ''}` : '<div class="muted">Mai fatto</div>'}</div>
+          <button class="btn small ghost" data-act="showMedia" data-ex="${it.exId}">${ICON.play} Video</button>
+        </div>`;
+      }
+      return `<div class="pv-item ${open ? 'open' : ''}" data-act="previewToggle" data-k="${k}">
+        <div class="pv-row"><span class="pv-n" style="color:${st.bg === C.yellow ? C.orange : st.bg.startsWith('var') ? C.orange : st.bg}">${String(k + 1).padStart(2, '0')}</span>
+          <div class="grow"><div class="pv-name">${esc(ex.name)}</div><div class="pv-short">${short}</div></div>
+          <span class="pv-chev">${open ? '−' : '+'}</span></div>${detail}</div>`;
+    }).join('');
+    return `<div class="row between" style="margin-bottom:10px"><button class="btn small ghost" data-act="previewBack">‹ Indietro</button>
+        <small>${weekLabel(p, wk)}${done ? ' · già fatto' : ''}</small></div>
+      <div class="go-banner" data-act="startDay" data-day="${d.id}" style="--b:${st.bg};--f:${st.fg}">
+        <svg class="gb-bg" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="160" fill="${C.navy}"/>
+          <polygon points="140,160 400,0 400,70 230,160" fill="${st.bg.startsWith('var') ? C.orange : st.bg}"/>
+          <polygon points="250,160 400,68 400,98 300,160" fill="${C.yellow}"/>
+          <g stroke="${C.pink}" stroke-width="5" stroke-linecap="round"><path d="M300 20h46M318 34h56M330 48h30"/></g></svg>
+        ${pictoSVG(dayIcon(d), C.white, C.yellow, 'gb-picto')}
+        <div class="gb-txt"><div class="gb-k">${esc(d.name)} · ${d.items.length} esercizi · ${estMinutes(d, wk)} min</div>
+          <div class="gb-t">Inizia<br>l'allenamento</div><div class="gb-m">${esc(motto(kind))}</div></div>
+        <div class="gb-go">${ICON.arrow}</div>
+      </div>
+      <h1 style="margin-top:18px">${esc(d.name)}</h1>
+      <div class="pv-list">${items || '<div class="empty">Nessun esercizio in questo giorno</div>'}</div>
+      <button class="btn primary block" data-act="startDay" data-day="${d.id}" style="margin-top:14px">Inizia l'allenamento</button>`;
   }
 
   function sessionTitle(s) {
@@ -474,6 +607,7 @@
     const day = p && p.days.find(d => d.id === dayId);
     const wk = S.block.currentWeek || 1;
     const entries = day ? day.items.map(it => makeEntry(it.exId, it.weeks[wk - 1] || it.weeks[it.weeks.length - 1], it)) : [];
+    ui.preview = null; ui.noteOpen = {};
     S.active = { id: D.uid(), date: L.todayISO(), dayId: day ? day.id : null, week: day ? wk : null, startedAt: Date.now(), entries, notes: '' };
     unlockAudio();
     save(true);
@@ -517,10 +651,9 @@
     let info = '';
     if (t) info += `<div class="target">${targetString(ex, t, it || t)}</div>`;
     else info += `<div class="target">rec ${mmss(restFor(ex))}</div>`;
-    if (t && (t.note || t.itemNote)) info += `<div class="target"><span class="tag">Nota</span>${esc([t.itemNote, t.note].filter(Boolean).join(' · '))}</div>`;
-    if (ex.notes) info += `<div class="target"><span class="tag">Info</span>${esc(ex.notes)}</div>`;
-    if (last) info += `<div class="target">Ultima: ${esc(setsString(ex, last.entry.sets))} <small>(${dateIT(last.date)})</small></div>`;
-    if (pr.e1rm && pr.e1rm.value > 0 && !isReps) info += `<div class="target">PR: 1RM stimato <b>${fmt(pr.e1rm.value)}</b> ${ex.bw ? 'kg (corpo + zavorra)' : unitOf(ex)} · max ${loadLabel(ex, pr.topLoad.value)} × ${pr.topLoad.reps}</div>`;
+    const notes = [t && t.itemNote, t && t.note, ex.notes].filter(Boolean);
+    if (notes.length) info += `<div class="pv-note" style="margin-top:8px">${notes.map(n => `<div>${esc(n)}</div>`).join('')}</div>`;
+    if (last) info += `<div class="target" style="margin-top:6px"><span class="tag">Ultima volta</span><b>${esc(setsString(ex, last.entry.sets))}</b> · ${dateIT(last.date)}</div>`;
     if (stall.stalled) info += `<div class="hint warn">Fermo da ${stall.since} sedute: valuta di cambiare ripetizioni, variante o di fare uno scarico.</div>`;
 
     // confronto con l'ultima volta e suggerimento
@@ -560,7 +693,7 @@
     const rpeOpts = v => ['', 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(x => `<option value="${x}" ${String(v) === String(x) ? 'selected' : ''}>${x === '' ? 'RPE' : fmt(x)}</option>`).join('');
     const rows = e.sets.map((s, j) => `
       <div class="set-row ${s.done ? 'done' : ''}">
-        <div class="set-n">${j + 1}</div>
+        <button class="set-n ${s.note ? 'has' : ''}" data-act="toggleSetNote" data-k="${i}:${j}" aria-label="Nota della serie ${j + 1}">${j + 1}</button>
         <div class="stepper">${isReps && !ex.bw ? '' : `<button data-act="stepSet" data-e="${i}" data-s="${j}" data-f="load" data-d="-1">−</button>`}
           <input type="text" inputmode="decimal" value="${esc(s.load === '' || s.load == null ? '' : fmt(s.load, 2))}" data-set="${i}:${j}:load" placeholder="${isReps ? '+kg' : unitOf(ex)}">
           ${isReps && !ex.bw ? '' : `<button data-act="stepSet" data-e="${i}" data-s="${j}" data-f="load" data-d="1">+</button>`}</div>
@@ -569,7 +702,7 @@
           <button data-act="stepSet" data-e="${i}" data-s="${j}" data-f="reps" data-d="1">+</button></div>
         <select data-set="${i}:${j}:rpe">${rpeOpts(s.rpe)}</select>
         <button class="check ${s.done ? 'on' : ''}" data-act="toggleSet" data-e="${i}" data-s="${j}" aria-label="Fatta">${ICON.check}</button>
-      </div>`).join('');
+      </div>${ui.noteOpen[i + ':' + j] || s.note ? `<input type="text" class="set-note" data-set="${i}:${j}:note" value="${esc(s.note || '')}" placeholder="Nota della serie ${j + 1}">` : ''}`).join('');
 
     const menuOpen = ui.sessionMenu === i;
     return `<div class="card ex-card ${allDone ? 'alldone' : ''}" id="ex-${i}">
@@ -590,7 +723,7 @@
           : (!isReps && ex.type === 'fond' ? `<div class="chips" style="margin-top:6px"><span class="chip ${ui.warmOpen[i] ? 'on' : ''}" data-act="toggleWarm" data-e="${i}">Riscaldamento</span></div>` : ''))}
       ${info}
       ${warm}
-      <div class="set-row head"><div>#</div><div style="text-align:center">${isReps ? 'zavorra' : ex.bw ? 'zavorra' : unitOf(ex)}</div><div style="text-align:center">rip</div><div style="text-align:center">RPE</div><div></div></div>
+      <div class="set-row head"><div title="Tocca il numero per una nota">#</div><div style="text-align:center">${isReps ? 'zavorra' : ex.bw ? 'zavorra' : unitOf(ex)}</div><div style="text-align:center">rip</div><div style="text-align:center">RPE</div><div></div></div>
       ${rows}
       <div class="row" style="margin-top:8px">
         <button class="btn small" data-act="addSet" data-e="${i}">+ Serie</button>
@@ -632,7 +765,7 @@
     const a = S.active;
     const entries = a.entries.map(e => ({
       exId: e.exId,
-      sets: e.sets.filter(s => s.done && num(s.reps) > 0).map(s => ({ load: num(s.load) || 0, reps: num(s.reps), rpe: num(s.rpe) })),
+      sets: e.sets.filter(s => s.done && num(s.reps) > 0).map(s => Object.assign({ load: num(s.load) || 0, reps: num(s.reps), rpe: num(s.rpe) }, s.note ? { note: s.note.trim() } : {})),
       note: e.note || ''
     })).filter(e => e.sets.length);
     if (!entries.length) {
@@ -909,6 +1042,8 @@
     openModal(`<div class="sheet-head"><h2>Giorno</h2><button class="btn icon small" data-act="closeModal">${ICON.x}</button></div>
       <label class="f">Nome</label><input type="text" id="dayName" value="${esc(d.name)}">
       <label class="f">Tipo (es. Forza, Volume)</label><input type="text" id="dayKind" value="${esc(d.kind || '')}">
+      <label class="f">Icona</label>
+      <div class="chips">${[['', 'Automatica'], ['upper', 'Distensione'], ['lower', 'Stacco'], ['push', 'Panca'], ['pull', 'Trazione'], ['legs', 'Squat'], ['free', 'Libera']].map(([k, l]) => `<span class="chip ${(d.icon || '') === k ? 'on' : ''}" data-act="pickDayIcon" data-v="${k}">${l}</span>`).join('')}</div>
       <div class="grid3" style="margin-top:14px">
         <button class="btn" data-act="moveDay" data-d="${di}" data-dir="-1">↑ Su</button>
         <button class="btn danger" data-act="deleteDay" data-d="${di}">Elimina</button>
@@ -1494,16 +1629,21 @@
         <div class="grid2"><button class="btn" data-act="confirmNo">Annulla</button><button class="btn primary" data-act="confirmYes">${esc(okLabel || 'OK')}</button></div>`);
     });
   }
-  function pickExerciseModal(title, onPick) {
+  function pickExerciseModal(title, onPick, muscles, excludeId) {
     pickExerciseModal.cb = onPick;
+    pickExerciseModal.muscles = muscles || null; pickExerciseModal.exclude = excludeId || null;
     openModal(`<div class="sheet-head"><h2>${esc(title)}</h2><button class="btn icon small" data-act="closeModal">${ICON.x}</button></div>
       <input type="text" id="exSearch" placeholder="Cerca..." autocomplete="off">
+      ${muscles ? `<small>Solo esercizi per: <b>${esc(muscles.join(', '))}</b></small>` : ''}
       <div id="exPickList">${exPickList('')}</div>
       <button class="btn block" data-act="newExercise" style="margin-top:10px">+ Nuovo esercizio</button>`);
   }
   function exPickList(q) {
     const n = L.normalize(q);
-    return exList().filter(e => !n || L.normalize(e.name + ' ' + (e.aliases || []).join(' ')).includes(n))
+    const ms = pickExerciseModal.muscles, ex0 = pickExerciseModal.exclude;
+    const list = exList().filter(e => e.id !== ex0 && (!ms || (e.primary || []).some(m => ms.includes(m))) && (!n || L.normalize(e.name + ' ' + (e.aliases || []).join(' ')).includes(n)));
+    if (!list.length) return '<div class="empty">Nessun esercizio dello stesso gruppo. Creane uno nuovo.</div>';
+    return list
       .map(e => `<div class="list-item" data-act="pickEx" data-id="${e.id}" style="cursor:pointer"><div class="grow">${esc(e.name)}<br><small>${esc((e.primary || []).join(', '))}</small></div></div>`).join('');
   }
 
@@ -1511,6 +1651,13 @@
   // Azioni (click)
   // ======================================================================
   const A = {
+    previewDay(el) { ui.preview = el.dataset.day; ui.previewOpen = null; render(); window.scrollTo(0, 0); },
+    previewToggle(el) { const k = +el.dataset.k; ui.previewOpen = ui.previewOpen === k ? null : k; haptic(); renderKeepScroll(); },
+    previewBack() { ui.preview = null; render(); window.scrollTo(0, 0); },
+    toggleSetNote(el) {
+      const k = el.dataset.k; ui.noteOpen[k] = !ui.noteOpen[k]; renderKeepScroll();
+      if (ui.noteOpen[k]) setTimeout(() => { const inp = $(`[data-set="${k}:note"]`); inp && inp.focus(); }, 30);
+    },
     setWeekSeg(el) { S.block.currentWeek = +el.dataset.w; haptic(); save(); renderKeepScroll(); },
     goProg(el) {
       const id = el.dataset.ex;
@@ -1529,7 +1676,7 @@
     bigRing() { bigRingModal(); },
     addGoalRow() { $('#goalsBox').insertAdjacentHTML('beforeend', goalRow({ exId: '', load: '', reps: '' })); },
     delGoalRow(el) { el.closest('.goalrow').remove(); },
-    tab(el) { ui.tab = el.dataset.tab; ui.sessionMenu = null; renderNav(); render(); window.scrollTo(0, 0); },
+    tab(el) { ui.preview = null; ui.tab = el.dataset.tab; ui.sessionMenu = null; renderNav(); render(); window.scrollTo(0, 0); },
     closeModal() { closeModal(); },
     confirmYes() { const r = confirmResolve; confirmResolve = null; closeModal(); r && r(true); },
     confirmNo() { const r = confirmResolve; confirmResolve = null; closeModal(); r && r(false); },
@@ -1582,10 +1729,11 @@
     },
     replaceEx(el) {
       const i = +el.dataset.e;
+      const cur = S.exercises[S.active.entries[i].exId];
       pickExerciseModal('Sostituisci con', id => {
         const e = S.active.entries[i]; e.exId = id; e.target = e.target ? Object.assign({}, e.target, { load: null }) : null;
         closeModal(); ui.sessionMenu = null; save(); renderKeepScroll();
-      });
+      }, cur && cur.primary && cur.primary.length ? cur.primary : null, cur && cur.id);
     },
     addExToSession() {
       pickExerciseModal('Aggiungi esercizio', id => {
@@ -1612,7 +1760,7 @@
       s.date = $('#esDate').value || s.date;
       const day = $('#esDay').value; s.dayId = day || null;
       if (day && !s.week) s.week = S.block.currentWeek;
-      s.entries.forEach((e, k) => { e.sets = parseSetsText($('#es' + k).value); });
+      s.entries.forEach((e, k) => { const old = e.sets; e.sets = parseSetsText($('#es' + k).value); e.sets.forEach((x, n) => { if (old[n] && old[n].note) x.note = old[n].note; }); });
       s.entries = s.entries.filter(e => e.sets.length);
       S.sessions.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
       save(); closeModal(); render(); toast('Seduta aggiornata');
@@ -1690,7 +1838,7 @@
       });
     },
     editDay(el) { editDayModal(+el.dataset.d); },
-    saveDay(el) { const d = program().days[+el.dataset.d]; d.name = $('#dayName').value.trim() || d.name; d.kind = $('#dayKind').value.trim(); save(); closeModal(); render(); },
+    saveDay(el) { const d = program().days[+el.dataset.d]; d.name = $('#dayName').value.trim() || d.name; d.kind = $('#dayKind').value.trim(); const ic = $('.chip.on[data-act="pickDayIcon"]'); d.icon = ic && ic.dataset.v ? ic.dataset.v : null; save(); closeModal(); render(); },
     moveDay(el) {
       const days = program().days; const i = +el.dataset.d; const j = i + (+el.dataset.dir);
       if (j < 0) return; [days[i], days[j]] = [days[j], days[i]]; save(); closeModal(); render();
@@ -1752,6 +1900,7 @@
     newExercise() { exerciseModal(null); },
     editExercise(el) { exerciseModal(el.dataset.id); },
     toggleChip(el) { el.classList.toggle('on'); },
+    pickDayIcon(el) { $$('[data-act="pickDayIcon"]').forEach(c => c.classList.remove('on')); el.classList.add('on'); },
     saveExercise(el) {
       const id = el.dataset.id;
       const name = $('#exName').value.trim();
@@ -1882,7 +2031,7 @@
     const s = S.active.entries[+i] && S.active.entries[+i].sets[+j];
     if (!s) return;
     const v = el.value.trim();
-    s[f] = f === 'rpe' ? v : (v === '' ? '' : (num(v) == null ? s[f] : num(v)));
+    s[f] = f === 'rpe' || f === 'note' ? (f === 'note' ? el.value : v) : (v === '' ? '' : (num(v) == null ? s[f] : num(v)));
     save();
     if (commit && f === 'rpe') renderKeepScroll();
   }
