@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.5.0';
+  const VERSION = '1.5.1';
   const fmt = L.fmt;
 
   let S = null;                 // stato dell'app (salvato in IndexedDB)
@@ -163,7 +163,7 @@
   function animBox(exId, small) {
     const ex = S.exercises[exId];
     if (!window.Anim || !Anim.has(exId, ex && ex.anim)) return '';
-    return `<div class="anim-box ${small ? 'small' : ''}" data-anim="${esc(exId)}"></div>`;
+    return `<div class="anim-box ${small === 'mini' ? 'mini' : small ? 'small' : ''}" data-anim="${esc(exId)}"></div>`;
   }
   function mountAnims(root) {
     if (!window.Anim) return;
@@ -756,7 +756,7 @@
     const rpeOpts = v => ['', 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(x => `<option value="${x}" ${String(v) === String(x) ? 'selected' : ''}>${x === '' ? 'RPE' : fmt(x)}</option>`).join('');
     const rows = e.sets.map((s, j) => `
       <div class="set-row ${s.done ? 'done' : ''}">
-        <button class="set-n ${s.note ? 'has' : ''}" data-act="toggleSetNote" data-k="${i}:${j}" aria-label="Nota della serie ${j + 1}">${j + 1}</button>
+        <button class="set-n ${s.note ? 'has' : ''}" data-act="toggleSetNote" data-k="${i}:${j}" aria-label="Nota della serie ${j + 1}">${j + 1}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
         <div class="stepper">${isReps && !ex.bw ? '' : `<button data-act="stepSet" data-e="${i}" data-s="${j}" data-f="load" data-d="-1">−</button>`}
           <input type="text" inputmode="decimal" value="${esc(s.load === '' || s.load == null ? '' : fmt(s.load, 2))}" data-set="${i}:${j}:load" placeholder="${isReps ? '+kg' : unitOf(ex)}">
           ${isReps && !ex.bw ? '' : `<button data-act="stepSet" data-e="${i}" data-s="${j}" data-f="load" data-d="1">+</button>`}</div>
@@ -777,10 +777,12 @@
         <span class="pv-chev">${open ? '−' : '+'}</span></div>`;
     if (!open) return `<div class="pv-item sess ${allDone ? 'done' : ''}" id="ex-${i}">${head}</div>`;
     return `<div class="pv-item sess open ${allDone ? 'done' : ''}" id="ex-${i}">${head}<div class="sess-body">
-      <div class="row" style="justify-content:flex-end;gap:6px">
+      <div class="row" style="align-items:flex-start;gap:8px">
+        ${animBox(e.exId, 'mini')}<div class="grow"></div>
+        <div class="row" style="gap:6px">
           <button class="btn icon small" data-act="showMedia" data-ex="${e.exId}" aria-label="Video">${ICON.play}</button>
           <button class="btn icon small" data-act="sessionMenu" data-e="${i}" aria-label="Altre azioni">⋯</button>
-        </div>
+        </div></div>
       ${menuOpen ? `<div class="chips" style="margin:8px 0">
           ${!isReps ? `<span class="chip ${ui.warmOpen[i] ? 'on' : ''}" data-act="toggleWarm" data-e="${i}">Riscaldamento</span>` : ''}
           ${ex.tempo && ex.tempo.length ? `<span class="chip" data-act="openMetro" data-ex="${e.exId}">Metronomo</span>` : ''}
@@ -801,6 +803,7 @@
         <div class="grow"></div>
         <button class="btn small ghost" data-act="startRestManual" data-e="${i}">${ICON.timer} ${mmss(restFor(ex))}</button>
       </div>
+      <input type="text" class="ex-note" data-entry-note="${i}" value="${esc(e.note || '')}" placeholder="Nota sull'esercizio (facoltativa)">
       ${after}
     </div></div>`;
   }
@@ -1582,7 +1585,7 @@
       <div class="grid2"><div><label class="f">Data</label><input type="date" id="esDate" value="${s.date}"></div>
       <div><label class="f">Giorno</label><select id="esDay"><option value="">${s.imported ? 'Storico' : 'Seduta libera'}</option>${p ? p.days.map(d => `<option value="${d.id}" ${d.id === s.dayId ? 'selected' : ''}>${esc(d.name)}</option>`).join('') : ''}</select></div></div>
       <label class="f">Serie: carico x rip @RPE, separate da virgole (es. 85x5, 85x5@8)</label>
-      ${s.entries.map((e, k) => `<div class="card tight"><b>${esc(exName(e.exId))}</b>
+      ${s.entries.map((e, k) => `<div class="card tight"><b>${esc(exName(e.exId))}</b>${e.note ? `<div class="muted" style="font-size:14px">${esc(e.note)}</div>` : ''}${e.sets.some(x => x.note) ? `<div class="muted" style="font-size:13px">${e.sets.map((x, n) => x.note ? 'Serie ' + (n + 1) + ': ' + esc(x.note) : '').filter(Boolean).join(' · ')}</div>` : ''}
         <input type="text" id="es${k}" value="${esc(setsTxt(e))}" style="margin-top:6px"></div>`).join('')}
       ${s.notes ? `<small>${esc(s.notes)}</small>` : ''}
       <div class="grid2" style="margin-top:14px"><button class="btn danger" data-act="deleteSession" data-id="${s.id}">Elimina seduta</button>
@@ -2122,6 +2125,7 @@
   document.addEventListener('input', ev => {
     const el = ev.target;
     if (el.dataset.set) onSetInput(el, false);
+    if (el.dataset.entryNote != null && S.active) { const e = S.active.entries[+el.dataset.entryNote]; if (e) { e.note = el.value; save(); } }
     if (el.dataset.bindActive && S.active) { S.active[el.dataset.bindActive] = el.value; save(); }
     if (el.id === 'exSearch') $('#exPickList').innerHTML = exPickList(el.value);
     if (el.id === 'libSearch') $('#libList').innerHTML = libraryList(el.value);
