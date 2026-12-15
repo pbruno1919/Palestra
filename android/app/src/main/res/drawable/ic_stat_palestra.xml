@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona piccola delle notifiche: bilanciere inclinato (bianco, Android lo colora da solo). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M5.67,13.37 L18.17,7.67 L18.83,9.13 L6.33,14.83 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M6,10.5 a3.6,3.6 0 1,0 0.01,0 Z M6,12.7 a1.4,1.4 0 1,1 -0.01,0 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M18.5,4.8 a3.6,3.6 0 1,0 0.01,0 Z M18.5,7 a1.4,1.4 0 1,1 -0.01,0 Z"/>
+</vector>

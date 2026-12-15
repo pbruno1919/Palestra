@@ -1,0 +1,82 @@
+name: APK Android
+
+# Ogni push su main compila l'APK (lo trovi negli "Artifacts" del run).
+# Un tag vX.Y.Z pubblica anche una Release con Palestra.apk, che l'app usa per gli aggiornamenti.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Dipendenze e copia della web app
+        run: |
+          npm ci
+          npm run sync
+
+      - name: Chiave di firma
+        env:
+          PALESTRA_SIGNING: ${{ secrets.PALESTRA_SIGNING }}
+        run: |
+          if [ -z "$PALESTRA_SIGNING" ]; then
+            echo "::warning::Segreto PALESTRA_SIGNING mancante: APK di prova firmato con chiave temporanea"
+            echo "SIGNED=no" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          PW="${PALESTRA_SIGNING%%:*}"
+          echo "::add-mask::$PW"
+          printf '%s' "${PALESTRA_SIGNING#*:}" | base64 -d > "$RUNNER_TEMP/palestra.jks"
+          {
+            echo "SIGNED=yes"
+            echo "PALESTRA_KEYSTORE=$RUNNER_TEMP/palestra.jks"
+            echo "PALESTRA_KEYSTORE_PASSWORD=$PW"
+            echo "PALESTRA_KEY_PASSWORD=$PW"
+            echo "PALESTRA_KEY_ALIAS=palestra"
+          } >> "$GITHUB_ENV"
+
+      - name: Compilazione
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ "$SIGNED" = "yes" ]; then
+            ./gradlew --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../Palestra.apk
+          else
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../Palestra.apk
+          fi
+          ls -la ../Palestra.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Palestra-apk
+          path: Palestra.apk
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNED == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NOTES="Scarica Palestra.apk dal telefono, aprilo e conferma l'installazione (o \"Aggiorna\")."
+          if [ -f "release-notes/${TAG}.md" ]; then NOTES="$(cat "release-notes/${TAG}.md")"; fi
+          gh release create "$TAG" Palestra.apk --title "Palestra ${TAG#v}" --notes "$NOTES"

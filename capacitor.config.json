@@ -1,0 +1,12 @@
+{
+  "appId": "it.pbruno.palestra",
+  "appName": "Palestra",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0B1F4B"
+  },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "insetsHandling": "native" },
+    "LocalNotifications": { "smallIcon": "ic_stat_palestra", "iconColor": "#FF6A00" }
+  }
+}

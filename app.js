@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.5.1';
+  const VERSION = '1.6.0';
+  const NAT = window.Native && window.Native.isNative ? window.Native : null;
+  let updateInfo = null;
   const fmt = L.fmt;
 
   let S = null;                 // stato dell'app (salvato in IndexedDB)
@@ -207,7 +209,11 @@
     if (m) m.content = dark ? '#071430' : '#FFFFFF';
   }
   function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-  function haptic() { if (S && S.settings.vibrate && navigator.vibrate) navigator.vibrate(12); }
+  function vib(pattern) {
+    if (NAT) return NAT.vibrate(pattern);
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  }
+  function haptic() { if (!S || !S.settings.vibrate) return; if (NAT) NAT.tap(); else if (navigator.vibrate) navigator.vibrate(12); }
   function header() {
     return `<div class="topbar"><div class="mark">${logoSVG()}</div><span class="wordmark">Palestra</span><span style="width:40px"></span></div>`;
   }
@@ -449,7 +455,43 @@
     render();
     if (S.active) { acquireWakeLock(); ensureTick(); }
     registerSW();
+    nativeStart();
   }
+
+  // Solo nell'APK: notifiche attive di default, backup automatico, controllo aggiornamenti, tasto indietro.
+  function nativeStart() {
+    if (!NAT || !S) return;
+    if (!S.settings.nativeInit) { S.settings.nativeInit = true; S.settings.notify = true; save(true); }
+    maybeAutoBackup(false);
+    const day = L.todayISO();
+    if (S.settings.updateCheckedOn !== day) {
+      NAT.checkUpdate(VERSION).then(u => {
+        S.settings.updateCheckedOn = day; save();
+        if (u) { updateInfo = u; toast('Nuova versione ' + u.version + ' disponibile: la trovi in Altro', 4000); if (ui.tab === 'more') render(); }
+      }).catch(() => {});
+    }
+  }
+  async function maybeAutoBackup(force) {
+    if (!NAT || !S) return;
+    const last = S.settings.lastAutoBackup ? Date.parse(S.settings.lastAutoBackup) : 0;
+    if (!force && Date.now() - last < 6.5 * 864e5) return;
+    try {
+      const who = (S.settings.name || 'utente').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '') || 'utente';
+      const data = Object.assign({}, S, { exportedAt: new Date().toISOString(), app: 'palestra', version: VERSION });
+      const where = await NAT.autoBackup('palestra-auto-' + who + '-' + L.todayISO() + '.json', JSON.stringify(data));
+      S.settings.lastAutoBackup = new Date().toISOString(); S.settings.lastAutoBackupPath = where; save();
+    } catch (e) { S.settings.lastAutoBackupError = String(e && e.message || e).slice(0, 120); save(); }
+  }
+  function onBack() {
+    if ($('#modal').classList.contains('show')) {
+      if (confirmResolve) { const r = confirmResolve; confirmResolve = null; closeModal(); r(false); } else closeModal();
+      return true;
+    }
+    if (ui.tab === 'train' && ui.preview && !S.active) { ui.preview = null; render(); window.scrollTo(0, 0); return true; }
+    if (ui.tab !== 'train') { ui.tab = 'train'; ui.preview = null; renderNav(); render(); window.scrollTo(0, 0); return true; }
+    return false;
+  }
+  if (NAT) NAT.onBack(onBack);
 
   function migrate() {
     S.settings = Object.assign(D.defaultSettings(), S.settings || {});
@@ -460,6 +502,7 @@
   }
 
   function registerSW() {
+    if (NAT) return;
     if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
     navigator.serviceWorker.register('sw.js').then(reg => {
       swReg = reg;
@@ -490,7 +533,7 @@
     S = state; migrate(); applyTheme(); save(true);
     $('#nav').style.display = '';
     ui.tab = 'train';
-    renderNav(); render(); registerSW();
+    renderNav(); render(); registerSW(); nativeStart();
   }
 
   // ======================================================================
@@ -675,6 +718,7 @@
     unlockAudio();
     save(true);
     acquireWakeLock();
+    if (NAT && S.settings.notify) NAT.notifyPermission().then(ok => { if (!ok) toast('Notifiche non permesse: a schermo spento non ti avviso', 3500); });
     ensureTick();
     window.scrollTo(0, 0);
     render();
@@ -862,7 +906,9 @@
     S.active = null;
     rest = null; ui.warmOpen = {}; ui.sessionMenu = null;
     releaseWakeLock();
+    restChanged();
     save(true);
+    maybeAutoBackup(true);
     const nSets = entries.reduce((x, e) => x + e.sets.length, 0);
     const vol = entries.reduce((x, e) => { const m = L.entryMetrics(S.exercises[e.exId], e, bw()); return x + (m ? m.volume : 0); }, 0);
     const p = program();
@@ -885,7 +931,7 @@
 
   function discardSession() {
     S.active = null; rest = null; ui.warmOpen = {}; ui.sessionMenu = null;
-    releaseWakeLock(); save(true); render();
+    restChanged(); releaseWakeLock(); save(true); render();
   }
 
   // ======================================================================
@@ -893,8 +939,15 @@
   // ======================================================================
   function startRest(sec, label) {
     rest = { end: Date.now() + sec * 1000, total: sec, label: label || '', fired: false };
+    restChanged();
     ensureTick();
     renderTimerBar();
+  }
+  // Nell'APK la fine del recupero viene anche programmata come notifica di sistema,
+  // attiva solo quando l'app va in secondo piano o lo schermo si spegne.
+  function restChanged() {
+    if (!NAT) return;
+    NAT.setRest(rest && !rest.fired ? { end: rest.end, label: rest.label, enabled: !!S.settings.notify } : null);
   }
   function ensureTick() {
     if (tickHandle) return;
@@ -959,9 +1012,13 @@
   }
   function onRestEnd() {
     const st = S.settings;
-    if (st.vibrate && navigator.vibrate) navigator.vibrate([350, 150, 350, 150, 700]);
+    if (NAT) {
+      if (NAT.isBackground()) return; // ci pensa la notifica programmata
+      NAT.setRest(null);
+    }
+    if (st.vibrate) vib([350, 150, 350, 150, 700]);
     if (st.sound) beep([880, 880, 1320], 0.18);
-    if (st.notify && document.hidden && swReg && 'Notification' in window && Notification.permission === 'granted') {
+    if (!NAT && st.notify && document.hidden && swReg && 'Notification' in window && Notification.permission === 'granted') {
       try { swReg.showNotification('Recupero finito', { body: rest && rest.label ? rest.label : 'Prossima serie', tag: 'rest', renotify: true, vibrate: [350, 150, 350, 150, 700], icon: 'icons/icon-192.png' }); } catch (e) {}
     }
   }
@@ -985,10 +1042,11 @@
     } catch (e) {}
   }
   async function acquireWakeLock() {
+    if (NAT) { if (S.settings.wakeLock && S.active) NAT.keepAwake(true); return; }
     if (!S.settings.wakeLock || !S.active || !('wakeLock' in navigator)) return;
     try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   }
-  function releaseWakeLock() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+  function releaseWakeLock() { if (NAT) NAT.keepAwake(false); try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') { if (S && S.active) acquireWakeLock(); tick(); }
     else if (S) save(true);
@@ -1040,7 +1098,7 @@
     metro.idx = i;
     const p = metro.phases[i];
     metro.phaseEnd = Date.now() + p.sec * 1000;
-    if (S.settings.vibrate && navigator.vibrate) navigator.vibrate(i === 0 ? [120] : [60]);
+    if (S.settings.vibrate) vib(i === 0 ? [120] : [60]);
     if (S.settings.sound) beep([i === 0 ? 1046 : 660], 0.07);
     const ph = $('#mPhase'), r = $('#mReps');
     if (ph) ph.textContent = p.label;
@@ -1490,11 +1548,13 @@
 
       <h2>Durante la seduta</h2>
       <div class="card">
-        ${tgl('vibrate', 'Vibrazione a fine recupero', 'Funziona con lo schermo acceso')}
+        ${tgl('vibrate', 'Vibrazione a fine recupero', NAT ? '' : 'Funziona con lo schermo acceso')}
         ${tgl('wakeLock', 'Schermo sempre acceso durante la seduta', 'Consuma un po\' più batteria')}
         ${tgl('sound', 'Suono a fine recupero')}
-        ${tgl('notify', 'Notifica se l\'app è in secondo piano', 'Non garantita: Android può sospendere la pagina')}
+        ${NAT ? tgl('notify', 'Notifica a fine recupero con schermo spento', 'Suona e vibra anche con il telefono bloccato o l\'app in secondo piano')
+              : tgl('notify', 'Notifica se l\'app è in secondo piano', 'Non garantita: Android può sospendere la pagina')}
         <div class="grid2" style="margin-top:6px"><button class="btn small" data-act="testVibrate">Prova vibrazione</button><button class="btn small" data-act="testRest">Prova recupero 5 s</button></div>
+        ${NAT ? '<button class="btn small block" style="margin-top:8px" data-act="testNotify">Prova notifica (blocca il telefono subito dopo)</button>' : ''}
       </div>
 
       <h2>Allenamento</h2>
@@ -1519,14 +1579,19 @@
         <button class="btn block" data-act="exportBackup">Esporta backup (JSON)</button>
         <button class="btn block" data-act="importBackup">Ripristina backup</button>
         <button class="btn block" data-act="exportCSV">Esporta per Excel (CSV)</button>
-        <small>I dati stanno solo su questo telefono. Fai un backup ogni tanto: se cancelli i dati del browser o cambi telefono, è l'unico modo per recuperarli. Le GIF non sono incluse nel backup.</small>
+        ${NAT ? `<small>Backup automatico a fine seduta e una volta a settimana in <b>Documenti/Palestra</b> (tiene gli ultimi 8).${st.lastAutoBackup ? ' Ultimo: ' + new Date(st.lastAutoBackup).toLocaleDateString('it-IT') + '.' : ''}${st.lastAutoBackupError && !st.lastAutoBackup ? ' Non riuscito: ' + esc(st.lastAutoBackupError) : ''} Per cambiare telefono usa comunque "Esporta backup" e mandatelo su Drive o WhatsApp. Le GIF non sono incluse.</small>`
+              : '<small>I dati stanno solo su questo telefono. Fai un backup ogni tanto: se cancelli i dati del browser o cambi telefono, è l\'unico modo per recuperarli. Le GIF non sono incluse nel backup.</small>'}
       </div>
 
       <h2>Ricomincia</h2>
       <div class="card stack">
         <button class="btn danger block" data-act="resetEmpty">Cancella tutto e parti da zero</button>
       </div>
-      <p class="muted" style="text-align:center;font-size:12px">Palestra ${VERSION} · ${DB.fallback ? 'archivio semplice' : 'archivio IndexedDB'}</p>`;
+      ${NAT ? `<h2>Versione</h2><div class="card stack">
+        ${updateInfo ? `<p style="margin:0"><b>Disponibile la versione ${esc(updateInfo.version)}</b>. Scarica il file, aprilo e conferma "Aggiorna": i dati restano.</p>
+          <button class="btn primary block" data-act="openUpdate">Scarica l'aggiornamento</button>` : '<p class="muted" style="margin:0">Nessun aggiornamento trovato.</p>'}
+        <button class="btn small block" data-act="checkUpdate">Controlla aggiornamenti</button></div>` : ''}
+      <p class="muted" style="text-align:center;font-size:12px">Palestra ${VERSION}${NAT ? ' · app Android' : ''} · ${DB.fallback ? 'archivio semplice' : 'archivio IndexedDB'}</p>`;
   }
 
   // ---------- WhatsApp ----------
@@ -1603,6 +1668,7 @@
 
   // ---------- Backup ----------
   function download(name, text, type) {
+    if (NAT) { NAT.shareFile(name, text).catch(e => toast('Esportazione non riuscita: ' + (e && e.message || e), 3500)); return; }
     const blob = new Blob([text], { type: type || 'application/json' });
     const file = new File([blob], name, { type: blob.type });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
@@ -1847,8 +1913,8 @@
     finishSession() { finishSession(); },
     async discardSession() { if (await confirmBox('Annullare la seduta? Le serie segnate non verranno salvate.', 'Annulla seduta')) discardSession(); },
     startRestManual(el) { const e = S.active.entries[+el.dataset.e]; const ex = S.exercises[e.exId]; unlockAudio(); startRest(restFor(ex), ex.name); },
-    restAdd(el) { if (!rest) return; if (rest.fired) { rest = null; updateTimerBar(); return; } rest.end += (+el.dataset.d) * 1000; rest.total = Math.max(1, rest.total + (+el.dataset.d)); updateTimerBar(); },
-    restStop() { rest = null; updateTimerBar(); },
+    restAdd(el) { if (!rest) return; if (rest.fired) { rest = null; restChanged(); updateTimerBar(); return; } rest.end += (+el.dataset.d) * 1000; rest.total = Math.max(1, rest.total + (+el.dataset.d)); restChanged(); updateTimerBar(); },
+    restStop() { rest = null; restChanged(); updateTimerBar(); },
     nextWeek() { const p = program(); S.block.currentWeek = Math.min(p.weeks, S.block.currentWeek + 1); save(); closeModal(); render(); toast('Ora sei in ' + weekLabel(p, S.block.currentWeek)); },
     allSessions() { sessionsListModal(); },
     editSession(el) { editSessionModal(el.dataset.id); },
@@ -2058,9 +2124,18 @@
       if (kg) { const d = L.todayISO(); S.bodyweight = S.bodyweight.filter(b => b.date !== d); S.bodyweight.push({ date: d, kg }); }
       save(); toast('Peso salvato');
     },
-    testVibrate() { if (navigator.vibrate) { navigator.vibrate([350, 150, 350, 150, 700]); toast('Vibrazione inviata'); } else toast('Questo browser non supporta la vibrazione'); },
+    testVibrate() { if (NAT) { vib([350, 150, 350, 150, 700]); toast('Vibrazione inviata'); return; } if (navigator.vibrate) { navigator.vibrate([350, 150, 350, 150, 700]); toast('Vibrazione inviata'); } else toast('Questo browser non supporta la vibrazione'); },
     testRest() { unlockAudio(); if (!S.active) toast('Il timer si vede durante una seduta: senti solo vibrazione e suono'); startRest(5, 'Prova'); },
     openWhatsApp() { whatsAppModal(); },
+    async testNotify() {
+      if (!(await NAT.notifyPermission())) return toast('Permesso notifiche negato: attivalo dalle impostazioni di Android', 3500);
+      NAT.testNotification().then(() => toast('Notifica tra 3 secondi')).catch(e => toast('Errore: ' + (e && e.message || e), 3500));
+    },
+    openUpdate() { if (updateInfo) NAT.openUrl(updateInfo.url); },
+    checkUpdate() {
+      NAT.checkUpdate(VERSION).then(u => { updateInfo = u; S.settings.updateCheckedOn = L.todayISO(); save(); toast(u ? 'Nuova versione ' + u.version + ' disponibile' : 'Hai già l\'ultima versione'); render(); })
+        .catch(() => toast('Controllo non riuscito: sei offline?'));
+    },
     waParse() { waPreview(); },
     waSave() { waSave(); },
     exportBackup() { exportBackup(); },
@@ -2089,7 +2164,9 @@
     if (el.dataset.setting) {
       const k = el.dataset.setting;
       S.settings[k] = el.type === 'checkbox' ? el.checked : el.value;
-      if (k === 'notify' && el.checked && 'Notification' in window && Notification.permission !== 'granted') {
+      if (k === 'notify' && el.checked && NAT) {
+        NAT.notifyPermission().then(ok => { if (!ok) { S.settings.notify = false; el.checked = false; toast('Permesso notifiche negato: attivalo dalle impostazioni di Android', 3500); save(); } });
+      } else if (k === 'notify' && el.checked && 'Notification' in window && Notification.permission !== 'granted') {
         Notification.requestPermission().then(p => { if (p !== 'granted') { S.settings.notify = false; el.checked = false; toast('Permesso notifiche negato'); save(); } });
       }
       if (k === 'theme') { applyTheme(); render(); }
