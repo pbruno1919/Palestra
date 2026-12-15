@@ -81,6 +81,7 @@
       wakeLock: true,
       sound: true,
       notify: false,
+      theme: 'auto',
       stallThreshold: 3,
       setsRange: [10, 20]
     };
