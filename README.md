@@ -14,7 +14,7 @@ Funziona offline e si installa dal browser ("Aggiungi a schermata Home"). I dati
 La stessa web app impacchettata con [Capacitor](https://capacitorjs.com): `native.js` collega notifica di fine recupero programmata (suona anche a schermo spento), vibrazione, schermo acceso, tasto indietro, condivisione dei file e backup automatico in Documenti/Palestra.
 
 - `npm run sync` copia la web app in `www/`, allinea la versione dell'APK a `VERSION` di `app.js` e aggiorna `android/`.
-- GitHub Actions (`.github/workflows/apk.yml`) compila l'APK a ogni push; un tag `vX.Y.Z` crea la Release con `Palestra.apk`, da cui l'app scopre gli aggiornamenti.
+- GitHub Actions (`.github/workflows/apk.yml`) compila l'APK a ogni push; quando cambia `VERSION` crea la Release con `Palestra.apk`, da cui l'app scopre gli aggiornamenti.
 - La firma usa il segreto `PALESTRA_SIGNING` (`password:keystore-in-base64`). Senza segreto esce un APK di prova con chiave temporanea.
 
 ## Pubblicazione
