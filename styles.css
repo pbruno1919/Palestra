@@ -390,3 +390,39 @@ table.t td.hl { background: var(--orange); color: #fff; font-weight: 700; }
 nav.bottom button { position: relative; }
 nav.bottom button .ndot { position: absolute; top: 8px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--red, #E4002B); border: 2px solid var(--bg); }
 .updnotes { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+
+/* 1.7.1 — Scheda con gerarchia e giorni a tendina */
+.sc-head { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+.sc-head .sc-k { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--yellow); }
+.sc-head .sc-title { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1.1; text-transform: uppercase; letter-spacing: .03em; margin-top: 2px; }
+.sc-head .sc-meta { font-size: 13px; opacity: .8; margin-top: 4px; }
+.sc-head .sc-wk { margin-top: 14px; font-size: 14px; }
+.sc-head .sc-wk b { font-family: var(--display); font-size: 22px; }
+.sc-head .segs button { background: rgba(255,255,255,.22); }
+.sc-head .segs button.done { background: var(--red); }
+.sc-head .segs button.cur { background: transparent; box-shadow: inset 0 0 0 2px var(--yellow); }
+.sc-head .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--yellow); font: inherit; text-decoration: underline; cursor: pointer; }
+.sc-days { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.sc-day, .sc-more { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.sc-day > summary, .sc-more > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; }
+.sc-day > summary::-webkit-details-marker, .sc-more > summary::-webkit-details-marker { display: none; }
+.sc-ic { width: 54px; height: 54px; flex: none; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; }
+.sc-ic svg { width: 40px; height: 40px; }
+.sc-dn { font-family: var(--display); font-weight: 700; font-size: 21px; text-transform: uppercase; letter-spacing: .04em; line-height: 1.1; }
+.sc-dk { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.sc-done { font-family: var(--body); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; background: var(--red); color: #fff; border-radius: 4px; padding: 2px 6px; vertical-align: middle; }
+.sc-chev { width: 22px; height: 22px; flex: none; position: relative; }
+.sc-chev::before { content: ''; position: absolute; left: 6px; top: 4px; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+details[open] > summary .sc-chev::before { transform: rotate(-135deg); top: 9px; }
+.sc-body { border-top: 1px solid var(--line); padding: 4px 12px 12px; }
+.sc-ex { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sc-ex:last-of-type { border-bottom: 0; }
+.sc-ex[data-act] { cursor: pointer; }
+.sc-n { font-family: var(--display); font-weight: 700; font-size: 22px; width: 30px; flex: none; }
+.sc-name { font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.15; }
+.sc-t { font-size: 14px; color: var(--text); margin-top: 1px; }
+.sc-x { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.sc-go { color: var(--muted); font-size: 20px; }
+.sc-more > summary { font-family: var(--display); font-weight: 600; font-size: 16px; justify-content: space-between; }
+.sc-more .sc-body { padding-top: 12px; }

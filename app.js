@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.7.0';
+  const VERSION = '1.7.1';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -645,6 +645,11 @@
       `<button class="${ui.tab === id ? 'on' : ''}" data-act="tab" data-tab="${id}">${ICONS[id]}${id === 'more' && upd() ? '<i class="ndot"></i>' : ''}<span>${label}</span></button>`).join('');
   }
 
+  document.addEventListener('toggle', ev => {
+    const d = ev.target; if (!d || !d.classList) return;
+    if (d.classList.contains('sc-day')) { ui.schedaOpen = ui.schedaOpen || {}; ui.schedaOpen[d.dataset.day] = d.open; }
+    if (d.classList.contains('sc-more')) ui.schedaMore = d.open;
+  }, true);
   function render() {
     destroyCharts();
     const main = $('#main');
@@ -1204,39 +1209,59 @@
   function viewScheda() {
     const p = program();
     if (!p) return '<button class="btn primary block" data-act="newProgram">Crea una scheda</button>';
-    const wk = ui.schedaWeek || S.block.currentWeek || 1;
+    const cur = S.block.currentWeek || 1;
+    const wk = Math.min(ui.schedaWeek || cur, p.weeks);
+    const ed = ui.schedaEdit;
     const progOpts = S.programs.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
-    const weekChips = Array.from({ length: p.weeks }, (_, i) => `<span class="chip ${wk === i + 1 ? 'on' : ''}" data-act="schedaWeek" data-w="${i + 1}">S${i + 1}${p.deloadWeek === i + 1 ? '·sc' : ''}</span>`).join('');
+    const segs = Array.from({ length: p.weeks }, (_, i) => {
+      const w = i + 1, cls = [w < cur ? 'done' : '', w === wk ? 'cur' : '', p.deloadWeek === w ? 'deload' : ''].join(' ');
+      return `<button class="${cls}" data-act="schedaWeek" data-w="${w}" aria-label="Settimana ${w}"></button>`;
+    }).join('');
+    const nextId = nextDayId();
+    ui.schedaOpen = ui.schedaOpen || {};
     const days = p.days.map((d, di) => {
+      const st = dayStyle(d), done = dayDone(d.id, wk);
+      const open = ui.schedaOpen[d.id] != null ? ui.schedaOpen[d.id] : (ed || d.id === nextId);
       const items = d.items.map((it, ii) => {
         const ex = S.exercises[it.exId] || { name: it.exId, loadType: 'load' };
         const t = it.weeks[wk - 1] || it.weeks[it.weeks.length - 1];
-        return `<div class="list-item" ${ui.schedaEdit ? `data-act="editItem" data-d="${di}" data-i="${ii}" style="cursor:pointer"` : ''}>
-          <div class="grow"><b>${esc(ex.name)}</b><br><small>${t ? (t.plan && t.plan.length ? esc(planText(ex, t.plan)) : t.sets + '×' + (t.reps || '?') + (t.load != null ? ' @ ' + loadLabel(ex, t.load) : '')) : ''}${it.rpe ? ' · RPE ' + esc(it.rpe) : ''}${t && t.note ? ' · ' + esc(t.note) : ''}${it.note ? ' · ' + esc(it.note) : ''}</small></div>
-          ${ui.schedaEdit ? `<button class="btn icon small" data-act="moveItem" data-d="${di}" data-i="${ii}" data-dir="-1">↑</button><span class="muted">›</span>` : ''}
+        const short = t ? (t.plan && t.plan.length ? planText(ex, t.plan) : `${t.sets} × ${t.reps || '?'}${t.load != null && (ex.loadType !== 'reps' || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}`) : '';
+        const extra = [it.rpe ? 'RPE ' + it.rpe : '', t && t.note, it.note].filter(Boolean).join(' · ');
+        return `<div class="sc-ex" ${ed ? `data-act="editItem" data-d="${di}" data-i="${ii}"` : ''}>
+          <span class="sc-n" style="color:${[C.red, C.pink, C.orange].includes(st.bg) ? st.bg : C.orange}">${String(ii + 1).padStart(2, '0')}</span>
+          <div class="grow"><div class="sc-name">${esc(ex.name)}</div><div class="sc-t">${esc(short)}</div>${extra ? `<div class="sc-x">${esc(extra)}</div>` : ''}</div>
+          ${ed ? `<button class="btn icon small ghost" data-act="moveItem" data-d="${di}" data-i="${ii}" data-dir="-1" aria-label="Sposta su">↑</button><span class="sc-go">›</span>` : ''}
         </div>`;
       }).join('');
-      return `<div class="card">
-        <div class="row between"><div><h3>${esc(d.name)}</h3><small>${esc(d.kind || '')}</small></div>
-        ${ui.schedaEdit ? `<button class="btn small" data-act="editDay" data-d="${di}">Modifica</button>` : ''}</div>
-        ${items || '<div class="empty">Nessun esercizio</div>'}
-        ${ui.schedaEdit ? `<button class="btn small block" data-act="addItem" data-d="${di}" style="margin-top:8px">+ Esercizio</button>` : ''}
-      </div>`;
+      return `<details class="sc-day" data-day="${d.id}" ${open ? 'open' : ''}>
+        <summary><span class="sc-ic" style="background:${st.bg};color:${st.fg}">${pictoSVG(dayIcon(d), st.fg, st.ac)}</span>
+          <div class="grow"><div class="sc-dn">${esc(d.name)}${done ? ' <span class="sc-done">fatto</span>' : ''}</div>
+          <div class="sc-dk">${esc(d.kind || '')}${d.kind ? ' · ' : ''}${d.items.length} ${d.items.length === 1 ? 'esercizio' : 'esercizi'} · circa ${estMinutes(d, wk)} min</div></div>
+          <span class="sc-chev" aria-hidden="true"></span></summary>
+        <div class="sc-body">${items || '<div class="empty">Nessun esercizio</div>'}
+          ${ed ? `<div class="grid2" style="margin-top:10px"><button class="btn small" data-act="addItem" data-d="${di}">+ Esercizio</button><button class="btn small ghost" data-act="editDay" data-d="${di}">Modifica giorno</button></div>` : ''}</div>
+      </details>`;
     }).join('');
     return `
       <div class="row between"><h1>Scheda</h1>
-        <button class="btn small ${ui.schedaEdit ? 'primary' : ''}" data-act="toggleSchedaEdit">${ui.schedaEdit ? 'Fatto' : 'Modifica'}</button></div>
+        <button class="btn small ${ed ? 'primary' : ''}" data-act="toggleSchedaEdit">${ed ? 'Fatto' : 'Modifica'}</button></div>
       ${S.programs.length > 1 ? `<select data-act="pickProgram" style="margin-bottom:10px">${progOpts}</select>` : ''}
-      <div class="card tight"><div class="row between"><b>${esc(p.name)}</b>${ui.schedaEdit ? '<button class="btn small" data-act="editProgram">Impostazioni</button>' : ''}</div>
-        <small>${p.weeks} settimane${p.deloadWeek ? ' · scarico in S' + p.deloadWeek : ''}${S.block.startDate ? ' · iniziata il ' + dateIT(S.block.startDate) : ''}</small></div>
-      <div class="chips" style="margin:10px 0">${weekChips}</div>
-      ${days}
-      ${ui.schedaEdit ? `<button class="btn block" data-act="addDay">+ Giorno</button>` : ''}
-      <h2>Esercizi</h2>
-      <div class="grid2"><button class="btn" data-act="library">Libreria esercizi</button><button class="btn" data-act="newExercise">Nuovo esercizio</button></div>
-      <h2>Altre schede</h2>
-      <div class="grid2"><button class="btn" data-act="newProgram">Nuova scheda</button><button class="btn" data-act="exportProgram">Esporta scheda</button></div>
-      <button class="btn ghost block" data-act="importProgram" style="margin-top:8px">Importa scheda da file</button>`;
+      <div class="sc-head">
+        <div class="row between"><div><div class="sc-k">La tua scheda</div><div class="sc-title">${esc(p.name)}</div></div>
+          ${ed ? '<button class="btn small" data-act="editProgram">Impostazioni</button>' : ''}</div>
+        <div class="sc-meta">${p.weeks} settimane${p.deloadWeek ? ' · scarico in S' + p.deloadWeek : ''}${S.block.startDate ? ' · iniziata il ' + dateIT(S.block.startDate) : ''}</div>
+        <div class="sc-wk"><span>Settimana <b>${wk}</b> / ${p.weeks}${p.deloadWeek === wk ? ' · scarico' : ''}${wk !== cur ? ` <button class="linkbtn" data-act="schedaWeek" data-w="${cur}">torna alla ${cur}</button>` : ' · in corso'}</span></div>
+        <div class="segs">${segs}</div>
+      </div>
+      ${ed ? '<p class="small muted" style="margin:6px 2px 10px">Tocca un esercizio per cambiare serie, ripetizioni e carichi.</p>' : ''}
+      <div class="sc-days">${days}</div>
+      ${ed ? `<button class="btn block" data-act="addDay">+ Giorno</button>` : ''}
+      <details class="sc-more" ${ui.schedaMore ? 'open' : ''}><summary>Esercizi e altre schede<span class="sc-chev" aria-hidden="true"></span></summary>
+        <div class="sc-body">
+          <div class="grid2"><button class="btn" data-act="library">Libreria esercizi</button><button class="btn" data-act="newExercise">Nuovo esercizio</button></div>
+          <div class="grid2" style="margin-top:8px"><button class="btn" data-act="newProgram">Nuova scheda</button><button class="btn" data-act="exportProgram">Esporta scheda</button></div>
+          <button class="btn ghost block" data-act="importProgram" style="margin-top:8px">Importa scheda da file</button>
+        </div></details>`;
   }
 
   function editItemModal(di, ii) {
