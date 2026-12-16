@@ -5,9 +5,9 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.6.0';
+  const VERSION = '1.7.0';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
-  let updateInfo = null;
+  let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
 
   let S = null;                 // stato dell'app (salvato in IndexedDB)
@@ -456,6 +456,8 @@
     if (S.active) { acquireWakeLock(); ensureTick(); }
     registerSW();
     nativeStart();
+    if (!startApp.vis) { startApp.vis = true; document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkPack(false).catch(() => {}); }); }
+    checkPack(false).catch(() => {});
   }
 
   // Solo nell'APK: notifiche attive di default, backup automatico, controllo aggiornamenti, tasto indietro.
@@ -463,13 +465,104 @@
     if (!NAT || !S) return;
     if (!S.settings.nativeInit) { S.settings.nativeInit = true; S.settings.notify = true; save(true); }
     maybeAutoBackup(false);
-    const day = L.todayISO();
-    if (S.settings.updateCheckedOn !== day) {
-      NAT.checkUpdate(VERSION).then(u => {
-        S.settings.updateCheckedOn = day; save();
-        if (u) { updateInfo = u; toast('Nuova versione ' + u.version + ' disponibile: la trovi in Altro', 4000); if (ui.tab === 'more') render(); }
-      }).catch(() => {});
+    if (S.settings.update && !verNewer(S.settings.update.version, VERSION)) { delete S.settings.update; save(); }
+    checkForUpdate(false).catch(() => {});
+    if (!nativeStart.done) NAT.onResume(() => {
+      checkForUpdate(false).catch(() => {});
+      checkPack(false).catch(() => {});
+      if (waitInstallPerm) { waitInstallPerm = false; NAT.canInstall().then(ok => { if (ok) A.doUpdate(); else toast('Permesso non attivato: senza, l\'aggiornamento non si installa', 3500); }); }
+    });
+    nativeStart.done = true;
+  }
+  // ---------- Aggiornamenti dell'app (solo APK) ----------
+  function verNewer(a, b) {
+    const pa = String(a).replace(/^v/, '').split('.').map(Number), pb = String(b).replace(/^v/, '').split('.').map(Number);
+    for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0); }
+    return false;
+  }
+  const upd = () => (NAT && S && S.settings.update && verNewer(S.settings.update.version, VERSION) ? S.settings.update : null);
+  /** Controlla la Release più recente all'apertura e al ritorno nell'app (al massimo una volta l'ora). */
+  function checkForUpdate(force) {
+    if (!NAT) return Promise.resolve(null);
+    if (!force && Date.now() - (S.settings.updateCheckedAt || 0) < 36e5) return Promise.resolve(upd());
+    return NAT.checkUpdate(VERSION).then(u => {
+      S.settings.updateCheckedAt = Date.now();
+      const had = upd();
+      if (u) S.settings.update = { version: u.version, url: u.url, notes: u.notes || '' }; else delete S.settings.update;
+      save();
+      if (u && (!had || had.version !== u.version)) { renderNav(); if (!S.active) render(); toast('Nuova versione ' + u.version + ' disponibile', 3500); }
+      return u;
+    });
+  }
+  function updNotes(u, max) { return String(u.notes || '').split('\n').map(l => l.trim()).filter(l => /^[-*•]\s+/.test(l)).map(l => l.replace(/^[-*•]\s+/, '')).slice(0, max); }
+  const updProgressTxt = () => (dlPct < 0 ? 'Scarico…' : 'Scarico… ' + dlPct + '%');
+  function setUpdProgress() { document.querySelectorAll('[data-upd-btn]').forEach(b => { b.textContent = dlBusy ? updProgressTxt() : 'Aggiorna'; b.disabled = dlBusy; }); }
+  function updBanner() {
+    const u = upd(); if (!u) return '';
+    return `<div class="updbar"><div><b>Versione ${esc(u.version)} disponibile</b><span>I tuoi dati restano</span></div><button class="btn primary small" data-act="doUpdate" data-upd-btn ${dlBusy ? 'disabled' : ''}>${dlBusy ? updProgressTxt() : 'Aggiorna'}</button></div>`;
+  }
+  // ---------- Scheda online (link privato, per esempio un gist segreto) ----------
+  /** Il link non è mai nel codice: lo inserisce la persona in Altro. Accetta la pagina di un gist, il suo id o un link diretto al JSON. */
+  function packSource(u) {
+    u = String(u || '').trim();
+    const g = u.match(/gist\.github\.com\/(?:[^/\s]+\/)?([0-9a-f]{8,})/i) || u.match(/^([0-9a-f]{20,})$/i);
+    if (g && !/gist\.githubusercontent\.com/i.test(u)) return { api: 'https://api.github.com/gists/' + g[1] };
+    if (/^https:\/\//i.test(u)) return { raw: u };
+    return null;
+  }
+  async function fetchPack(u) {
+    const src = packSource(u); if (!src) throw new Error('link non valido');
+    let txt;
+    if (src.api) {
+      const r = await fetch(src.api, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error(r.status === 404 ? 'gist non trovato' : 'errore ' + r.status);
+      const j = await r.json(), files = Object.values(j.files || {});
+      const fl = files.find(x => /\.json$/i.test(x.filename)) || files[0];
+      if (!fl) throw new Error('il gist è vuoto');
+      txt = fl.truncated ? await (await fetch(fl.raw_url, { cache: 'no-store' })).text() : fl.content;
+    } else {
+      const r = await fetch(src.raw + (src.raw.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('errore ' + r.status);
+      txt = await r.text();
     }
+    let d; try { d = JSON.parse(txt); } catch (e) { throw new Error('il contenuto non è un file JSON'); }
+    if (d.app !== 'palestra-scheda' || !d.program || !d.program.days) throw new Error('non è una scheda di Palestra');
+    return d;
+  }
+  const packPending = () => (S && S.settings.packUrl && S.settings.packNew && (S.settings.packNew.version || 0) > (S.settings.packVersion || 0) ? S.settings.packNew : null);
+  function checkPack(force) {
+    if (!S || !S.settings.packUrl) return Promise.resolve(null);
+    if (!force && Date.now() - (S.settings.packCheckedAt || 0) < 36e5) return Promise.resolve(packPending());
+    return fetchPack(S.settings.packUrl).then(d => {
+      const had = packPending();
+      S.settings.packCheckedAt = Date.now();
+      if ((d.version || 0) > (S.settings.packVersion || 0)) S.settings.packNew = d; else delete S.settings.packNew;
+      save();
+      if (packPending() && (!had || had.version !== d.version)) { if (!S.active) render(); toast('Scheda aggiornata disponibile', 3000); }
+      return packPending();
+    });
+  }
+  /**
+   * Applica una scheda: se esiste già una scheda con lo stesso id la aggiorna sul posto (stesso id, quindi
+   * settimana in corso e sedute restano collegate); altrimenti la aggiunge e la rende attiva.
+   * Non tocca mai sedute, storico, peso corporeo né esercizi già presenti (aggiunge solo quelli nuovi).
+   */
+  function applyScheda(d) {
+    Object.entries(d.exercises || {}).forEach(([id, ex]) => { if (!S.exercises[id]) S.exercises[id] = ex; });
+    const np = JSON.parse(JSON.stringify(d.program));
+    const cur = S.programs.find(x => x.id === np.id);
+    if (cur) {
+      Object.assign(cur, { name: np.name, weeks: np.weeks, deloadWeek: np.deloadWeek == null ? null : np.deloadWeek, days: np.days });
+      if (S.block && S.block.programId === cur.id && S.block.currentWeek > cur.weeks) S.block.currentWeek = cur.weeks;
+    } else {
+      if (!np.id) np.id = D.uid();
+      S.programs.push(np); S.block = { programId: np.id, startDate: L.todayISO(), currentWeek: 1 };
+    }
+    S.settings.packVersion = d.version || 0; delete S.settings.packNew;
+  }
+  function packBanner() {
+    const d = packPending(); if (!d) return '';
+    return `<div class="updbar"><div><b>Scheda aggiornata</b><span>${esc(d.program.name || '')}${d.updated ? ' · ' + esc(d.updated) : ''}</span></div><button class="btn primary small" data-act="applyPackNew">Applica</button></div>`;
   }
   async function maybeAutoBackup(force) {
     if (!NAT || !S) return;
@@ -549,7 +642,7 @@
   const TABS = [['train', 'Allenamento'], ['scheda', 'Scheda'], ['prog', 'Progressi'], ['tools', 'Strumenti'], ['more', 'Altro']];
   function renderNav() {
     $('#nav').innerHTML = TABS.map(([id, label]) =>
-      `<button class="${ui.tab === id ? 'on' : ''}" data-act="tab" data-tab="${id}">${ICONS[id]}<span>${label}</span></button>`).join('');
+      `<button class="${ui.tab === id ? 'on' : ''}" data-act="tab" data-tab="${id}">${ICONS[id]}${id === 'more' && upd() ? '<i class="ndot"></i>' : ''}<span>${label}</span></button>`).join('');
   }
 
   function render() {
@@ -603,7 +696,7 @@
     const tiles = p.days.map(tile).join('') + `<div class="tile pic" data-act="startDay" data-day="">${pictoSVG('free', free.fg, free.ac)}
       <div><div class="nm">Libera</div><div class="sub">Scegli tu gli esercizi</div></div></div>`;
     const recent = S.sessions.filter(s => !s.imported).slice(-8).reverse();
-    return `${header()}
+    return `${header()}${updBanner()}${packBanner()}
       <div class="week"><div class="lab"><h2 style="margin:0">Settimana${p.deloadWeek === wk ? ' di scarico' : ''}</h2><span class="num"><b>${wk}</b> / ${p.weeks}</span></div>
         <div class="segs">${segs}</div></div>
       ${hero}
@@ -1587,10 +1680,16 @@
       <div class="card stack">
         <button class="btn danger block" data-act="resetEmpty">Cancella tutto e parti da zero</button>
       </div>
-      ${NAT ? `<h2>Versione</h2><div class="card stack">
-        ${updateInfo ? `<p style="margin:0"><b>Disponibile la versione ${esc(updateInfo.version)}</b>. Scarica il file, aprilo e conferma "Aggiorna": i dati restano.</p>
-          <button class="btn primary block" data-act="openUpdate">Scarica l'aggiornamento</button>` : '<p class="muted" style="margin:0">Nessun aggiornamento trovato.</p>'}
-        <button class="btn small block" data-act="checkUpdate">Controlla aggiornamenti</button></div>` : ''}
+      <h2>Scheda online</h2><div class="card stack">
+        ${S.settings.packUrl ? `<p style="margin:0"><b>Collegata</b>${S.settings.packVersion ? ' · versione ' + esc(String(S.settings.packVersion)) : ''}${S.settings.packCheckedAt ? '<br><small>Ultimo controllo: ' + esc(new Date(S.settings.packCheckedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</small>' : ''}${packPending() ? '<br><b>Nuova versione ' + esc(String(packPending().version)) + ' disponibile</b>' : ''}</p>
+          <div class="row" style="gap:8px">${packPending() ? '<button class="btn primary small" data-act="applyPackNew">Applica</button>' : '<button class="btn small" data-act="checkPackNow">Controlla ora</button>'}<button class="btn small ghost" data-act="unlinkPack">Scollega</button></div>`
+        : `<input type="url" id="packUrl" placeholder="Incolla il link del gist" autocomplete="off"><button class="btn block" data-act="linkPack">Collega</button>
+          <small>L'app controlla da sola se la scheda cambia e ti avvisa nella home. Sedute e storico non vengono mai toccati. Il link resta solo su questo telefono.</small>`}</div>
+      ${NAT ? (() => { const u = upd(), notes = u ? updNotes(u, 6) : []; return `<h2>Versione</h2><div class="card stack">
+        <p class="muted" style="margin:0">Installata: ${esc(VERSION)}</p>
+        ${u ? `<p style="margin:0"><b>Disponibile la versione ${esc(u.version)}</b>. L'app la scarica e apre l'installazione di Android: conferma "Aggiorna", i dati restano.</p>${notes.length ? `<ul class="updnotes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+          <button class="btn primary block" data-act="doUpdate" data-upd-btn ${dlBusy ? 'disabled' : ''}>${dlBusy ? updProgressTxt() : 'Aggiorna'}</button><button class="btn small ghost block" data-act="openUpdate">Problemi? Scarica dal browser</button>` : ''}
+        <button class="btn small block" data-act="checkUpdate">Controlla aggiornamenti</button></div>`; })() : ''}
       <p class="muted" style="text-align:center;font-size:12px">Palestra ${VERSION}${NAT ? ' · app Android' : ''} · ${DB.fallback ? 'archivio semplice' : 'archivio IndexedDB'}</p>`;
   }
 
@@ -1732,7 +1831,7 @@
     let body = '';
     if (m) body = m.type && m.type.startsWith('video') ? `<video class="media" src="${m.url}" autoplay loop muted playsinline></video>` : `<img class="media" src="${m.url}" alt="">`;
     const anim = animBox(exId);
-    if (anim) body = anim + `<div class="anim-cap">Animazione schematica · in arancione i muscoli che lavorano</div>` + body;
+    if (anim) body = anim + `<div class="anim-cap">Animazione schematica · in rosa i muscoli che lavorano</div>` + body;
     else if (!m) body = `<div class="empty">Nessuna animazione per questo esercizio.<br>Puoi caricare una tua GIF dalla galleria: resta solo su questo telefono.</div>`;
     openModal(`<div class="sheet-head"><h2>${esc(ex.name)}</h2><button class="btn icon small" data-act="closeModal">${ICON.x}</button></div>
       ${body}
@@ -2046,7 +2145,7 @@
       const p = program();
       const ids = new Set(p.days.flatMap(d => d.items.map(i => i.exId)));
       const exercises = {}; ids.forEach(id => { if (S.exercises[id]) exercises[id] = S.exercises[id]; });
-      download('scheda-' + L.normalize(p.name).replace(/ /g, '-') + '.json', JSON.stringify({ app: 'palestra-scheda', program: p, exercises }, null, 1));
+      download('scheda-' + L.normalize(p.name).replace(/ /g, '-') + '.json', JSON.stringify({ app: 'palestra-scheda', version: S.settings.packVersion || 1, updated: new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }), program: p, exercises }, null, 1));
     },
     async importProgram() {
       const f = await pickFile('application/json,.json'); if (!f) return;
@@ -2131,11 +2230,40 @@
       if (!(await NAT.notifyPermission())) return toast('Permesso notifiche negato: attivalo dalle impostazioni di Android', 3500);
       NAT.testNotification().then(() => toast('Notifica tra 3 secondi')).catch(e => toast('Errore: ' + (e && e.message || e), 3500));
     },
-    openUpdate() { if (updateInfo) NAT.openUrl(updateInfo.url); },
-    checkUpdate() {
-      NAT.checkUpdate(VERSION).then(u => { updateInfo = u; S.settings.updateCheckedOn = L.todayISO(); save(); toast(u ? 'Nuova versione ' + u.version + ' disponibile' : 'Hai già l\'ultima versione'); render(); })
-        .catch(() => toast('Controllo non riuscito: sei offline?'));
+    openUpdate() { const u = upd(); if (u) NAT.openUrl(u.url); },
+    async doUpdate() {
+      const u = upd(); if (!u || dlBusy) return;
+      if (!/\.apk(\?|$)/i.test(u.url)) return NAT.openUrl(u.url);
+      if (!(await NAT.canInstall())) {
+        if (await confirmBox('Per aggiornare, Android deve permettere a Palestra di installare app (serve una volta sola). Si apre l\'impostazione: attiva "Consenti da questa fonte" e torna qui.', 'Apri impostazione')) { waitInstallPerm = true; NAT.openInstallSettings().catch(() => { waitInstallPerm = false; toast('Impostazione non disponibile', 3000); }); }
+        return;
+      }
+      dlBusy = true; dlPct = -1; setUpdProgress();
+      try {
+        await maybeAutoBackup(true);
+        const path = await NAT.downloadUpdate(u.url, u.version, (dd, t) => { const p = t > 0 ? Math.floor(dd * 100 / t) : -1; if (p !== dlPct) { dlPct = p; setUpdProgress(); } });
+        await NAT.installApk(path);
+      } catch (e) {
+        if (await confirmBox('Aggiornamento non riuscito (' + ((e && e.message) || e) + '). Vuoi scaricarlo dal browser?', 'Apri browser')) NAT.openUrl(u.url);
+      } finally { dlBusy = false; dlPct = -1; setUpdProgress(); }
     },
+    checkUpdate() { checkForUpdate(true).then(u => { renderNav(); render(); toast(u ? 'Nuova versione ' + u.version + ' disponibile' : 'Hai già l\'ultima versione'); }).catch(() => toast('Controllo non riuscito: sei offline?')); },
+    async linkPack() {
+      const u = ($('#packUrl') && $('#packUrl').value || '').trim();
+      if (!packSource(u)) return toast('Incolla il link del gist', 2500);
+      toast('Scarico la scheda…', 1500);
+      let d; try { d = await fetchPack(u); } catch (e) { return toast('Non riesco a leggerla: ' + e.message, 3500); }
+      const same = S.programs.some(x => x.id === d.program.id);
+      if (!(await confirmBox('Collegare la scheda "' + d.program.name + '"' + (d.version ? ' (versione ' + d.version + ')' : '') + '? ' + (same ? 'Sostituisce la scheda con lo stesso nome; settimana in corso e sedute restano.' : 'Viene aggiunta come scheda attiva; le sedute restano.'), 'Collega'))) return;
+      S.settings.packUrl = u; S.settings.packCheckedAt = Date.now(); applyScheda(d); save(true); render(); toast('Scheda collegata');
+    },
+    async applyPackNew() {
+      const d = packPending(); if (!d) return;
+      if (!(await confirmBox('Applicare la nuova versione della scheda "' + d.program.name + '"? Settimana in corso, sedute e storico restano.', 'Applica'))) return;
+      applyScheda(d); save(true); render(); toast('Scheda aggiornata');
+    },
+    checkPackNow() { checkPack(true).then(d => { render(); if (!d) toast('La scheda è già aggiornata'); }).catch(e => toast('Controllo non riuscito: ' + e.message, 3500)); },
+    async unlinkPack() { if (!(await confirmBox('Scollegare la scheda online? La scheda e le sedute restano; l\'app smette solo di controllare gli aggiornamenti.', 'Scollega'))) return; delete S.settings.packUrl; delete S.settings.packNew; delete S.settings.packCheckedAt; save(); render(); },
     waParse() { waPreview(); },
     waSave() { waSave(); },
     exportBackup() { exportBackup(); },

@@ -371,7 +371,7 @@ table.t td.hl { background: var(--orange); color: #fff; font-weight: 700; }
 .sess-body { padding: 0 2px 16px; cursor: default; }
 
 /* Animazioni */
-.anim-box { background: var(--card2); border-radius: var(--radius); aspect-ratio: 1 / 1; max-height: 340px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; }
+.anim-box { background: #F5F7FC; overflow: hidden; border-radius: var(--radius); aspect-ratio: 1 / 1; max-height: 340px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; }
 .anim-box.small { max-height: 200px; aspect-ratio: 1.15 / 1; margin: 12px 0 10px; }
 .anim-svg { width: 100%; height: 100%; }
 .anim-cap { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 12px; }
@@ -381,3 +381,12 @@ table.t td.hl { background: var(--orange); color: #fff; font-weight: 700; }
 .set-n.has svg { color: var(--pink); opacity: 1; }
 .set-n.has::after { display: none; }
 .ex-note { margin-top: 10px; min-height: 40px !important; font-size: 14px !important; }
+
+/* 1.7.0 — avvisi di aggiornamento (app e scheda online) */
+.updbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: var(--radius); padding: 10px 12px; margin: 0 0 14px; }
+.updbar div { display: flex; flex-direction: column; gap: 2px; }
+.updbar span { font-size: 13px; color: var(--muted); }
+.updbar .btn { flex: none; min-width: 120px; }
+nav.bottom button { position: relative; }
+nav.bottom button .ndot { position: absolute; top: 8px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--red, #E4002B); border: 2px solid var(--bg); }
+.updnotes { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }

@@ -46,6 +46,8 @@
     <!-- Notifica di fine recupero all'istante giusto anche a schermo spento (app non distribuita sul Play Store). -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Backup automatico in Documenti/Palestra sui telefoni con Android 9-10. -->
+    <!-- Aggiornamenti scaricati e installati dall'app stessa (chiede conferma all'utente). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 </manifest>

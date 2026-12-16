@@ -14,6 +14,7 @@
   const FS = reg('Filesystem');
   const Share = reg('Share');
   const Browser = reg('Browser');
+  const Upd = reg('ApkUpdater');
 
   const REST_ID = 7001;
   const CHANNEL = 'recupero';
@@ -21,6 +22,7 @@
   let restInfo = null;      // { end, label, enabled }
   let background = false;
   let backHandler = null;
+  const resumeFns = [];
 
   const quiet = p => (p && p.catch ? p.catch(() => {}) : p);
 
@@ -50,7 +52,7 @@
   }
 
   function goBackground() { if (background) return; background = true; scheduleRest(); }
-  function goForeground() { if (!background) return; background = false; cancelRest(); }
+  function goForeground() { if (!background) return; background = false; cancelRest(); resumeFns.forEach(f => { try { f(); } catch (e) {} }); }
   quiet(App.addListener('pause', goBackground));
   quiet(App.addListener('resume', goForeground));
   quiet(App.addListener('appStateChange', s => (s && s.isActive ? goForeground() : goBackground())));
@@ -140,6 +142,16 @@
       return LN.schedule({ notifications: [{ id: REST_ID + 1, channelId: CHANNEL, title: 'Prova notifica', body: 'Così ti avviso a fine recupero', schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true } }] });
     },
     shareFile, autoBackup, checkUpdate,
+    /** Aggiornamento dentro l'app: permesso di installare, download con avanzamento, installer di Android. */
+    async canInstall() { try { return !!(await Upd.canInstall()).allowed; } catch (e) { return true; } },
+    openInstallSettings: () => Upd.openInstallSettings(),
+    async downloadUpdate(url, version, onProgress) {
+      const h = await Upd.addListener('progress', p => { try { onProgress && onProgress(p.done, p.total); } catch (e) {} });
+      try { return (await Upd.download({ url, name: 'Palestra-' + version + '.apk' })).path; }
+      finally { quiet(h && h.remove && h.remove()); }
+    },
+    installApk: path => Upd.install({ path }),
+    onResume(fn) { resumeFns.push(fn); },
     openUrl: url => quiet(Browser.open({ url })),
     onBack(fn) { backHandler = fn; }
   };

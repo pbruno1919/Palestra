@@ -1,7 +1,7 @@
 // Service worker: tiene l'app disponibile offline.
 // Ad ogni nuova versione cambia CACHE, così i telefoni scaricano i file aggiornati.
-const CACHE = 'palestra-v1.6.0';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'logic.js', 'data.js', 'anim.js', 'vendor/chart.umd.js',
+const CACHE = 'palestra-v1.7.0';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'logic.js', 'data.js', 'omino.js', 'anim.js', 'vendor/chart.umd.js',
   'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/josefin-sans-latin-300-normal.woff2', 'fonts/josefin-sans-latin-600-normal.woff2', 'fonts/josefin-sans-latin-700-normal.woff2',
   'fonts/jost-latin-400-normal.woff2', 'fonts/jost-latin-500-normal.woff2', 'fonts/jost-latin-600-normal.woff2'];
