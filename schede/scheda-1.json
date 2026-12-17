@@ -1,0 +1,1911 @@
+{
+ "app": "palestra-scheda",
+ "version": 1,
+ "updated": "17 dic 2026",
+ "program": {
+  "id": "blocco5",
+  "name": "Blocco 5 settimane (nov-dic 2026)",
+  "weeks": 5,
+  "deloadWeek": 5,
+  "days": [
+   {
+    "id": "upper",
+    "name": "Upper",
+    "kind": "Forza",
+    "items": [
+     {
+      "exId": "panca",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 85,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 4,
+        "load": 90,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 3,
+        "load": 90,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 2,
+        "load": 95,
+        "note": "Solo se S3 a RPE ≤ 8"
+       },
+       {
+        "sets": 2,
+        "reps": 3,
+        "load": 80,
+        "note": ""
+       }
+      ],
+      "rpe": "6-8",
+      "note": "Niente ripetizioni assistite"
+     },
+     {
+      "exId": "traz_neutre",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 6,
+        "load": 17.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 4,
+        "load": 22.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 3,
+        "load": 25,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 12.5,
+        "note": ""
+       }
+      ],
+      "rpe": "6-8",
+      "note": ""
+     },
+     {
+      "exId": "rematore_man",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 6,
+        "load": 37.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 37.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 6,
+        "load": 40,
+        "note": "Solo dopo 3×7 pulite a 37,5"
+       },
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 40,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 35,
+        "note": ""
+       }
+      ],
+      "rpe": "7-9",
+      "note": "Alternativa: rematore bilanciere 3×7 @ 70"
+     },
+     {
+      "exId": "alzate_y",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 9,
+        "load": 12,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 12,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 10,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "croci_cavi",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 23,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 11,
+        "load": 25,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": 25,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 27,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "bayesian",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 29,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 9,
+        "load": 29,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 7,
+        "load": 31,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 31,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 6,
+        "load": 29,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "lower",
+    "name": "Lower",
+    "kind": "Forza",
+    "items": [
+     {
+      "exId": "adduttori",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 143,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 143,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 150,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 150,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 143,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "goblet",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       }
+      ],
+      "rpe": "",
+      "note": "Riscaldamento"
+     },
+     {
+      "exId": "squat",
+      "weeks": [
+       {
+        "sets": 4,
+        "reps": 4,
+        "load": 120,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 4,
+        "load": 125,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 3,
+        "load": 125,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 2,
+        "load": 130,
+        "note": "Solo se S3 a RPE ≤ 8"
+       },
+       {
+        "sets": 2,
+        "reps": 3,
+        "load": 105,
+        "note": ""
+       }
+      ],
+      "rpe": "6-8",
+      "note": ""
+     },
+     {
+      "exId": "rdl",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 115,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 120,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 4,
+        "load": 120,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 3,
+        "load": 125,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 105,
+        "note": ""
+       }
+      ],
+      "rpe": "6-8",
+      "note": ""
+     },
+     {
+      "exId": "hyper",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 12.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 12.5,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 10,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "push",
+    "name": "Push",
+    "kind": "Volume",
+    "items": [
+     {
+      "exId": "panca_incl_man",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 30,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 30,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 9,
+        "load": 32.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 32.5,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 27.5,
+        "note": ""
+       }
+      ],
+      "rpe": "7-9",
+      "note": ""
+     },
+     {
+      "exId": "military",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 45,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 9,
+        "load": 45,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 50,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 50,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 45,
+        "note": ""
+       }
+      ],
+      "rpe": "7-9",
+      "note": ""
+     },
+     {
+      "exId": "alzate_incl",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 10,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 12,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 7.5,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "flessioni",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 9,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": null,
+        "note": ""
+       }
+      ],
+      "rpe": "7-9",
+      "note": ""
+     },
+     {
+      "exId": "alzate_cavo",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 16,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 16,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": null,
+        "note": "Tacca successiva"
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": null,
+        "note": "Tacca successiva"
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 16,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "tric_alto",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 47,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 47,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 47,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 14,
+        "load": 47,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 47,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "croci_macchina",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 65,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 65,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 65,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 70,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 59,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "pull",
+    "name": "Pull",
+    "kind": "Volume",
+    "items": [
+     {
+      "exId": "traz_larghe",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 9,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 9,
+        "load": 10,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 5,
+        "note": ""
+       }
+      ],
+      "rpe": "7-9",
+      "note": ""
+     },
+     {
+      "exId": "pullover",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 50,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": 50,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 50,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 11,
+        "load": 50,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 47,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "cross_body",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 35,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": 35,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 35,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 11,
+        "load": 35,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 29,
+        "note": ""
+       }
+      ],
+      "rpe": "7-9",
+      "note": ""
+     },
+     {
+      "exId": "delt_post",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 14,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 14,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 14,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 14,
+        "load": 14,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 14,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "curl_incl",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 12.5,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 12.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 12.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 12.5,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 12.5,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "id": "legs",
+    "name": "Legs",
+    "kind": "Volume",
+    "items": [
+     {
+      "exId": "leg_curl",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 53,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 53,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": "+1 tacca"
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": null,
+        "note": "+ 3-4 parziali"
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": "Primo esercizio"
+     },
+     {
+      "exId": "adduttori",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 143,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 143,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 150,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 150,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 143,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "goblet",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20,
+        "note": ""
+       }
+      ],
+      "rpe": "",
+      "note": "Riscaldamento"
+     },
+     {
+      "exId": "multipower",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 60,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 60,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 65,
+        "note": ""
+       },
+       {
+        "sets": 4,
+        "reps": 10,
+        "load": 65,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 55,
+        "note": ""
+       }
+      ],
+      "rpe": "7-9",
+      "note": ""
+     },
+     {
+      "exId": "bulgaro",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 20,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 22.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 22.5,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 20,
+        "note": ""
+       }
+      ],
+      "rpe": "7-9",
+      "note": ""
+     },
+     {
+      "exId": "rev_nordic",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 2.5,
+        "note": "+2,5 kg"
+       },
+       {
+        "sets": 1,
+        "reps": 6,
+        "load": null,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "aperture",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 13,
+        "load": 53,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 53,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": null,
+        "note": "+1 tacca"
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": null,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     }
+    ]
+   }
+  ]
+ },
+ "exercises": {
+  "adduttori": {
+   "id": "adduttori",
+   "name": "Adduttori (chiusura)",
+   "aliases": [
+    "adduttori",
+    "chiusura adduttori",
+    "adductor"
+   ],
+   "primary": [
+    "Adduttori"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "lbs",
+   "bw": false,
+   "loadType": "load",
+   "step": 7,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "alzate_cavo": {
+   "id": "alzate_cavo",
+   "name": "Alzate laterali cavo",
+   "aliases": [
+    "alzate cavo",
+    "alzate laterali al cavo"
+   ],
+   "primary": [
+    "Deltoidi laterali"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 1,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "alzate_incl": {
+   "id": "alzate_incl",
+   "name": "Alzate laterali su panca inclinata",
+   "aliases": [
+    "alzate laterali panca inclinata",
+    "alzate inclinata"
+   ],
+   "primary": [
+    "Deltoidi laterali"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "alzate_y": {
+   "id": "alzate_y",
+   "name": "Alzate laterali a Y",
+   "aliases": [
+    "alzate a y",
+    "y raise"
+   ],
+   "primary": [
+    "Deltoidi laterali"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "aperture": {
+   "id": "aperture",
+   "name": "Aperture cosce",
+   "aliases": [
+    "alzata cosce",
+    "aperture cosce",
+    "abduttori"
+   ],
+   "primary": [
+    "Abduttori"
+   ],
+   "secondary": [
+    "Glutei"
+   ],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "bayesian": {
+   "id": "bayesian",
+   "name": "Bayesian curl",
+   "aliases": [
+    "bayesian",
+    "curl bayesian"
+   ],
+   "primary": [
+    "Bicipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "bulgaro": {
+   "id": "bulgaro",
+   "name": "Bulgaro manubri, senza rialzo",
+   "aliases": [
+    "bulgaro",
+    "bulgari",
+    "squat bulgaro"
+   ],
+   "primary": [
+    "Quadricipiti",
+    "Glutei"
+   ],
+   "secondary": [
+    "Adduttori"
+   ],
+   "type": "multi",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico per manubrio, ripetizioni per gamba"
+  },
+  "croci_cavi": {
+   "id": "croci_cavi",
+   "name": "Croci ai cavi",
+   "aliases": [
+    "croci cavi",
+    "croci ai cavi alt 7"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": "Altezza cavo 7"
+  },
+  "croci_macchina": {
+   "id": "croci_macchina",
+   "name": "Croci macchina",
+   "aliases": [
+    "croci macchina",
+    "pec deck",
+    "chest fly"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "cross_body": {
+   "id": "cross_body",
+   "name": "Cross body pull down",
+   "aliases": [
+    "cross body",
+    "cross body pulldown"
+   ],
+   "primary": [
+    "Dorsali"
+   ],
+   "secondary": [],
+   "type": "multi",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 3,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": "Cavo a 9"
+  },
+  "curl_incl": {
+   "id": "curl_incl",
+   "name": "Curl panca inclinata",
+   "aliases": [
+    "curl inclinata",
+    "curl su panca inclinata"
+   ],
+   "primary": [
+    "Bicipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "delt_post": {
+   "id": "delt_post",
+   "name": "Deltoidi posteriori cavo",
+   "aliases": [
+    "deltoidi posteriori",
+    "delt post",
+    "rear delt"
+   ],
+   "primary": [
+    "Deltoidi posteriori"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 3,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": "Cavo a 10"
+  },
+  "flessioni": {
+   "id": "flessioni",
+   "name": "Flessioni deficit + pausa",
+   "aliases": [
+    "flessioni",
+    "piegamenti",
+    "push up"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [
+    "Tricipiti",
+    "Deltoidi anteriori"
+   ],
+   "type": "multi",
+   "equip": "corpo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "reps",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "goblet": {
+   "id": "goblet",
+   "name": "Goblet squat (riscaldamento)",
+   "aliases": [
+    "goblet",
+    "goblet squat"
+   ],
+   "primary": [
+    "Quadricipiti"
+   ],
+   "secondary": [
+    "Glutei",
+    "Adduttori"
+   ],
+   "type": "multi",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2,
+   "bar": null,
+   "tempo": [
+    {
+     "label": "Giù",
+     "sec": 4
+    },
+    {
+     "label": "Pausa",
+     "sec": 5
+    },
+    {
+     "label": "Su",
+     "sec": 1
+    }
+   ],
+   "rest": 90,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "4 s giù + 5 s pausa in basso"
+  },
+  "hyper": {
+   "id": "hyper",
+   "name": "Hyperextension 45° glutei",
+   "aliases": [
+    "hyperextension",
+    "hyper",
+    "iperestensioni"
+   ],
+   "primary": [
+    "Glutei"
+   ],
+   "secondary": [
+    "Femorali",
+    "Lombari"
+   ],
+   "type": "iso",
+   "equip": "corpo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "leg_curl": {
+   "id": "leg_curl",
+   "name": "Leg curl seduto",
+   "aliases": [
+    "leg curl",
+    "leg curl seduto"
+   ],
+   "primary": [
+    "Femorali"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "military": {
+   "id": "military",
+   "name": "Military press",
+   "aliases": [
+    "military",
+    "lento avanti",
+    "ohp"
+   ],
+   "primary": [
+    "Deltoidi anteriori"
+   ],
+   "secondary": [
+    "Tricipiti",
+    "Deltoidi laterali"
+   ],
+   "type": "multi",
+   "equip": "bilanciere",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": 20,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "multipower": {
+   "id": "multipower",
+   "name": "Squat multipower parziali bassi",
+   "aliases": [
+    "multipower",
+    "squat multipower",
+    "squat multipower in stretch"
+   ],
+   "primary": [
+    "Quadricipiti"
+   ],
+   "secondary": [
+    "Glutei",
+    "Adduttori"
+   ],
+   "type": "multi",
+   "equip": "multipower",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": 0,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico = solo dischi"
+  },
+  "panca": {
+   "id": "panca",
+   "name": "Panca piana",
+   "aliases": [
+    "panca",
+    "panca piana bilanciere",
+    "bench"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [
+    "Tricipiti",
+    "Deltoidi anteriori"
+   ],
+   "type": "fond",
+   "equip": "bilanciere",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": 20,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "panca_incl_man": {
+   "id": "panca_incl_man",
+   "name": "Panca inclinata manubri",
+   "aliases": [
+    "panca inclinata",
+    "inclinata manubri"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [
+    "Deltoidi anteriori",
+    "Tricipiti"
+   ],
+   "type": "multi",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Panca a 7. Carico per manubrio"
+  },
+  "pullover": {
+   "id": "pullover",
+   "name": "Pullover cavo alto",
+   "aliases": [
+    "pullover",
+    "pullover cavo"
+   ],
+   "primary": [
+    "Dorsali"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 3,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "rdl": {
+   "id": "rdl",
+   "name": "Stacchi rumeni",
+   "aliases": [
+    "rumeni",
+    "stacco rumeno",
+    "rdl",
+    "stacchi rumeni"
+   ],
+   "primary": [
+    "Femorali",
+    "Glutei"
+   ],
+   "secondary": [
+    "Lombari",
+    "Adduttori"
+   ],
+   "type": "fond",
+   "equip": "bilanciere",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": 20,
+   "tempo": [
+    {
+     "label": "Giù",
+     "sec": 3
+    },
+    {
+     "label": "Su",
+     "sec": 1
+    }
+   ],
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Discesa in 3 s"
+  },
+  "rematore_man": {
+   "id": "rematore_man",
+   "name": "Rematore manubrio",
+   "aliases": [
+    "rematore",
+    "rematore singolo"
+   ],
+   "primary": [
+    "Dorsali"
+   ],
+   "secondary": [
+    "Deltoidi posteriori",
+    "Bicipiti",
+    "Trapezi"
+   ],
+   "type": "multi",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "rev_nordic": {
+   "id": "rev_nordic",
+   "name": "Reverse Nordic",
+   "aliases": [
+    "reverse nordic",
+    "nordic inverso"
+   ],
+   "primary": [
+    "Quadricipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "corpo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "reps",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "squat": {
+   "id": "squat",
+   "name": "Squat",
+   "aliases": [
+    "squat bilanciere",
+    "back squat"
+   ],
+   "primary": [
+    "Quadricipiti",
+    "Glutei"
+   ],
+   "secondary": [
+    "Adduttori",
+    "Lombari"
+   ],
+   "type": "fond",
+   "equip": "bilanciere",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": 20,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "traz_larghe": {
+   "id": "traz_larghe",
+   "name": "Trazioni larghe zavorrate",
+   "aliases": [
+    "trazioni larghe",
+    "trazioni",
+    "trazioni presa larga"
+   ],
+   "primary": [
+    "Dorsali"
+   ],
+   "secondary": [
+    "Bicipiti",
+    "Deltoidi posteriori"
+   ],
+   "type": "multi",
+   "equip": "corpo",
+   "unit": "kg",
+   "bw": true,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "traz_neutre": {
+   "id": "traz_neutre",
+   "name": "Trazioni neutre zavorrate",
+   "aliases": [
+    "trazioni neutre",
+    "trazioni presa neutra"
+   ],
+   "primary": [
+    "Dorsali"
+   ],
+   "secondary": [
+    "Bicipiti"
+   ],
+   "type": "fond",
+   "equip": "corpo",
+   "unit": "kg",
+   "bw": true,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "tric_alto": {
+   "id": "tric_alto",
+   "name": "Tricipiti cavo dall'alto",
+   "aliases": [
+    "tricipiti alto",
+    "tricipiti dall alto",
+    "estensione sopra la testa"
+   ],
+   "primary": [
+    "Tricipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 3,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": "2026-10-04",
+   "mediaUrl": "",
+   "notes": ""
+  }
+ }
+}

@@ -1,0 +1,2184 @@
+{
+ "app": "palestra-scheda",
+ "version": 1,
+ "updated": "17 dic 2026",
+ "program": {
+  "id": "blocco_jamila",
+  "name": "Blocco 5 settimane",
+  "weeks": 5,
+  "deloadWeek": 5,
+  "days": [
+   {
+    "id": "upper",
+    "name": "Upper",
+    "kind": "Forza",
+    "items": [
+     {
+      "exId": "j_panca",
+      "rpe": "7-8",
+      "note": "Carico = totale con bilanciere da 20 kg. RPE ≤8, recupero 3-4 min. Se la 3ª serie è sotto le 4 rip: 1×8 @20. Sali a 30 kg solo con 3×8 @25.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 4,
+        "load": 25.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 25.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 6,
+        "load": 25.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 25.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 20.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_lat_neutra",
+      "rpe": "7-8",
+      "note": "Step macchina da 6 kg: 35 solo come serie singola finché non arriva a 6 rip. Recupero 3-4 min.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 29.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 29.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 29.0,
+        "note": "pausa 1 s in contrazione"
+       },
+       {
+        "sets": 3,
+        "reps": 4,
+        "load": 35.0,
+        "note": "35 (1ª serie) + 29 (2ª-3ª) · rip max tecnico (≈4-5) + 8",
+        "plan": [
+         {
+          "load": 35.0,
+          "reps": 4
+         },
+         {
+          "load": 29.0,
+          "reps": 8
+         },
+         {
+          "load": 29.0,
+          "reps": 8
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 29.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_spinte",
+      "rpe": "8-10",
+      "note": "Carico per mano.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 11,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 6.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 11,
+        "load": 6.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 5.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_croci",
+      "rpe": "8-10",
+      "note": "Regola step da 6 kg: 23 su tutte le serie solo quando la serie pesante arriva a 10 rip.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 17.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 7,
+        "load": 23.0,
+        "note": "23 (1ª) + 17 (2ª) · rip 7 + 12",
+        "plan": [
+         {
+          "load": 23.0,
+          "reps": 7
+         },
+         {
+          "load": 17.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 23.0,
+        "note": "23 (1ª) + 17 (2ª) · rip 8 + 12",
+        "plan": [
+         {
+          "load": 23.0,
+          "reps": 8
+         },
+         {
+          "load": 17.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 9,
+        "load": 23.0,
+        "note": "23 (1ª) + 17 (2ª) · rip 9 + 12",
+        "plan": [
+         {
+          "load": 23.0,
+          "reps": 9
+         },
+         {
+          "load": 17.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 17.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_pulley",
+      "rpe": "8-10",
+      "note": "",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 11,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 6 + 12",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 6
+         },
+         {
+          "load": 23.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 7,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 7 + 12",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 7
+         },
+         {
+          "load": 23.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_pushdown",
+      "rpe": "8-10",
+      "note": "A 29 kg la serie singola è un test: se fa meno di 5 rip torna a 23.",
+      "weeks": [
+       {
+        "sets": 1,
+        "reps": 11,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 6,
+        "load": 29.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 7,
+        "load": 29.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 23.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_curl",
+      "rpe": "8-10",
+      "note": "Carico per mano. Se 7,5 è troppo pesante usa 6 kg.",
+      "weeks": [
+       {
+        "sets": 1,
+        "reps": 8,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 9,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 11,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 5.0,
+        "note": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lower",
+    "name": "Lower",
+    "kind": "Forza",
+    "items": [
+     {
+      "exId": "j_chiudi",
+      "rpe": "",
+      "note": "Stabile a 23 da dic 2025. Riscaldamento, recupero 1 min.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_rdl",
+      "rpe": "7-8",
+      "note": "Carico totale (bilanciere 20 kg + 15 kg per lato). RPE ≤8, discesa controllata, recupero 3-4 min. Se la prima serie è RPE 9+, ferma le rip a quelle della settimana prima. Prova anche il piramidale (8-6-4) con carico in aumento.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 50.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 6,
+        "load": 50.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 50.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 50.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 5,
+        "load": 45.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_bulgaro",
+      "rpe": "7-8",
+      "note": "Carico per mano. Enfatizza il ROM in discesa con grande affondo. Recupero 3-4 min.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 5.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_legext",
+      "rpe": "8-10",
+      "note": "",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 13,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 8 + 15",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 8
+         },
+         {
+          "load": 23.0,
+          "reps": 15
+         }
+        ]
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_apri",
+      "rpe": "8-10",
+      "note": "Calibra in S1 a RPE 8-9 su 10 rip (step da 6 kg).",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": "da calibrare"
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": null,
+        "note": "come S1"
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": null,
+        "note": "come S1"
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": "+1 tacca (6 kg) · rip 10",
+        "plan": [
+         {
+          "load": null,
+          "reps": 10
+         },
+         {
+          "load": 1.0,
+          "reps": 10
+         },
+         {
+          "load": 1.0,
+          "reps": 10
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": "come S1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "push",
+    "name": "Push",
+    "kind": "Volume",
+    "items": [
+     {
+      "exId": "j_incl",
+      "rpe": "8-10",
+      "note": "Carico per mano. Recupero 3-4 min. In S4 sali a 12,5 solo se in S3 hai fatto 3×8 a 10 kg; altrimenti resta a 10.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 6,
+        "load": 10.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 10.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 10.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 6,
+        "load": 12.5,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 7.5,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_shoulder",
+      "rpe": "8-10",
+      "note": "Step da 6 kg: salto a 23 per gradi. Se a 23 non arrivi a 4 rip in S1, resta a 17 e lavora su pausa e ROM. S4 solo se in S3 hai fatto 6 rip a 23; altrimenti ripeti S3. Recupero 3-4 min.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 4,
+        "load": 23.0,
+        "note": "23 (1ª) + 17 (2ª-3ª) · rip 4-5 + 8",
+        "plan": [
+         {
+          "load": 23.0,
+          "reps": 4
+         },
+         {
+          "load": 17.0,
+          "reps": 8
+         },
+         {
+          "load": 17.0,
+          "reps": 8
+         }
+        ]
+       },
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 23.0,
+        "note": "23 (1ª) + 17 (2ª-3ª) · rip 5-6 + 8",
+        "plan": [
+         {
+          "load": 23.0,
+          "reps": 5
+         },
+         {
+          "load": 17.0,
+          "reps": 8
+         },
+         {
+          "load": 17.0,
+          "reps": 8
+         }
+        ]
+       },
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 23.0,
+        "note": "23 (1ª-2ª) + 17 (3ª) · rip 5-6 + 8",
+        "plan": [
+         {
+          "load": 23.0,
+          "reps": 5
+         },
+         {
+          "load": 23.0,
+          "reps": 5
+         },
+         {
+          "load": 17.0,
+          "reps": 8
+         }
+        ]
+       },
+       {
+        "sets": 3,
+        "reps": 6,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 17.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_croci",
+      "rpe": "8-10",
+      "note": "A 23 kg passi a tutte le serie quando la serie pesante arriva a 12 rip.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 17.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": 17.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 7,
+        "load": 23.0,
+        "note": "23 (1ª) + 17 (2ª) · rip 7 + 15",
+        "plan": [
+         {
+          "load": 23.0,
+          "reps": 7
+         },
+         {
+          "load": 17.0,
+          "reps": 15
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 23.0,
+        "note": "23 (1ª) + 17 (2ª) · rip 8 + 15",
+        "plan": [
+         {
+          "load": 23.0,
+          "reps": 8
+         },
+         {
+          "load": 17.0,
+          "reps": 15
+         }
+        ]
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 17.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_katana",
+      "rpe": "8-10",
+      "note": "Carico per manubrio.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 3.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 11,
+        "load": 3.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 3.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 4.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 3.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_chest",
+      "rpe": "8-10",
+      "note": "Al tetto (2×15) nel blocco successivo si prova 23 su 1 serie.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 17.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 13,
+        "load": 17.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 17.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": 17.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 17.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_y",
+      "rpe": "8-10",
+      "note": "",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 3.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 11,
+        "load": 3.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 3.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 4.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 3.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_abs",
+      "rpe": "8-10",
+      "note": "Scegli un esercizio e tienilo per tutto il blocco.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": "variante più dura"
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pull",
+    "name": "Pull",
+    "kind": "Volume",
+    "items": [
+     {
+      "exId": "j_rdl",
+      "rpe": "7-8",
+      "note": "Carico totale. RPE ≤8, recupero 3-4 min. 55 kg = 15 + 2,5 per lato: passa a 55 in S3 solo se S2 è chiusa 3×5 a RPE ≤8.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 4,
+        "load": 50.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 50.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 4,
+        "load": 55.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 5,
+        "load": 55.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 4,
+        "load": 45.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_lat_larga",
+      "rpe": "7-8",
+      "note": "A 35 kg si passa nel blocco successivo. Recupero 3-4 min.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 29.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 7,
+        "load": 29.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 29.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 29.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 29.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_pulley_larga",
+      "rpe": "8-10",
+      "note": "",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 13,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 8 + 15",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 8
+         },
+         {
+          "load": 23.0,
+          "reps": 15
+         }
+        ]
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_curl_incl",
+      "rpe": "8-10",
+      "note": "Carico per mano.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 11,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 6.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 11,
+        "load": 6.0,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 5.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_hyper",
+      "rpe": "8-10",
+      "note": "",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 13,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": 5.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 5.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_abs",
+      "rpe": "8-10",
+      "note": "Scegli un esercizio e tienilo per tutto il blocco.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": "variante più dura"
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_cavo",
+      "rpe": "8-10",
+      "note": "",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 6 + 12",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 6
+         },
+         {
+          "load": 23.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 7,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 7 + 12",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 7
+         },
+         {
+          "load": 23.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 8 + 12",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 8
+         },
+         {
+          "load": 23.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "legs",
+    "name": "Legs",
+    "kind": "Volume",
+    "items": [
+     {
+      "exId": "j_hip",
+      "rpe": "7-8",
+      "note": "Kettlebell. Recupero 3-4 min.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 13,
+        "load": 14.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 14,
+        "load": 14.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 15,
+        "load": 14.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 18.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 14.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_squat",
+      "rpe": "7-8",
+      "note": "Kettlebell. Recupero 3-4 min.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 13,
+        "load": 14.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 14,
+        "load": 14.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 15,
+        "load": 14.0,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": 16.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 14.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_sgt",
+      "rpe": "8-10",
+      "note": "5 kg per mano da dic 2025. Se in S1 a 6 kg è facile (RPE ≤7), vai direttamente a 7,5.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 6.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 6.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 7.5,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": 6.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_alza",
+      "rpe": "8-10",
+      "note": "Stabile a 23 da feb 2026.",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 6,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 6 + 12",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 6
+         },
+         {
+          "load": 23.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 7,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 7 + 12",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 7
+         },
+         {
+          "load": 23.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 8 + 12",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 8
+         },
+         {
+          "load": 23.0,
+          "reps": 12
+         }
+        ]
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_legext",
+      "rpe": "8-10",
+      "note": "",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": 23.0,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 8 + 15",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 8
+         },
+         {
+          "load": 23.0,
+          "reps": 15
+         }
+        ]
+       },
+       {
+        "sets": 2,
+        "reps": 9,
+        "load": 29.0,
+        "note": "29 (1ª) + 23 (2ª) · rip 9 + 15",
+        "plan": [
+         {
+          "load": 29.0,
+          "reps": 9
+         },
+         {
+          "load": 23.0,
+          "reps": 15
+         }
+        ]
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 23.0,
+        "note": ""
+       }
+      ]
+     },
+     {
+      "exId": "j_abs",
+      "rpe": "8-10",
+      "note": "Scegli un esercizio e tienilo per tutto il blocco.",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": "variante più dura"
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "goals": [
+   {
+    "exId": "j_panca",
+    "load": 25,
+    "reps": 8
+   },
+   {
+    "exId": "j_rdl",
+    "load": 55,
+    "reps": 5
+   },
+   {
+    "exId": "j_lat_neutra",
+    "load": 35,
+    "reps": 6
+   }
+  ]
+ },
+ "exercises": {
+  "j_abs": {
+   "id": "j_abs",
+   "name": "Addominali (a scelta tua)",
+   "aliases": [
+    "addominali"
+   ],
+   "primary": [
+    "Addominali"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "corpo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "reps",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Scegli un esercizio e tienilo per tutto il blocco"
+  },
+  "j_alza": {
+   "id": "j_alza",
+   "name": "Alzate cosce",
+   "aliases": [
+    "alza cosce",
+    "alzate cosce",
+    "alza"
+   ],
+   "primary": [
+    "Glutei",
+    "Abduttori"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_apri": {
+   "id": "j_apri",
+   "name": "Apri gambe",
+   "aliases": [
+    "apri gambe"
+   ],
+   "primary": [
+    "Abduttori"
+   ],
+   "secondary": [
+    "Glutei"
+   ],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_bulgaro": {
+   "id": "j_bulgaro",
+   "name": "Squat bulgari con step sotto il piede d'appoggio",
+   "aliases": [
+    "squat bulgari",
+    "bulgaro",
+    "bulgari"
+   ],
+   "primary": [
+    "Quadricipiti",
+    "Glutei"
+   ],
+   "secondary": [
+    "Adduttori"
+   ],
+   "type": "fond",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico per mano"
+  },
+  "j_cavo": {
+   "id": "j_cavo",
+   "name": "Deltoide posteriore al cavo singolo",
+   "aliases": [
+    "cavo alto",
+    "al cavo singolo"
+   ],
+   "primary": [
+    "Deltoidi posteriori"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_chest": {
+   "id": "j_chest",
+   "name": "Chest press",
+   "aliases": [
+    "chest press"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [
+    "Tricipiti",
+    "Deltoidi anteriori"
+   ],
+   "type": "multi",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_chiudi": {
+   "id": "j_chiudi",
+   "name": "Chiudi gambe (riscaldamento)",
+   "aliases": [
+    "chiudi gambe",
+    "chiudi"
+   ],
+   "primary": [
+    "Adduttori"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_croci": {
+   "id": "j_croci",
+   "name": "Croci macchinario",
+   "aliases": [
+    "croci",
+    "croci macchinario"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_curl": {
+   "id": "j_curl",
+   "name": "Curl manubri",
+   "aliases": [
+    "curl",
+    "bicipiti"
+   ],
+   "primary": [
+    "Bicipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 1.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico per mano"
+  },
+  "j_curl_incl": {
+   "id": "j_curl_incl",
+   "name": "Curl seduta su panca inclinata",
+   "aliases": [
+    "curl inclinati",
+    "bicipiti panca inclinata",
+    "curl seduta"
+   ],
+   "primary": [
+    "Bicipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 1,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico per mano"
+  },
+  "j_hip": {
+   "id": "j_hip",
+   "name": "Hip thrust",
+   "aliases": [
+    "hip trust",
+    "hip thrust",
+    "bridge"
+   ],
+   "primary": [
+    "Glutei"
+   ],
+   "secondary": [
+    "Femorali"
+   ],
+   "type": "fond",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Kettlebell"
+  },
+  "j_hyper": {
+   "id": "j_hyper",
+   "name": "Hyperextension con peso",
+   "aliases": [
+    "hyper",
+    "hyperextension"
+   ],
+   "primary": [
+    "Glutei"
+   ],
+   "secondary": [
+    "Femorali",
+    "Lombari"
+   ],
+   "type": "iso",
+   "equip": "corpo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_incl": {
+   "id": "j_incl",
+   "name": "Panca inclinata (7) manubri",
+   "aliases": [
+    "panca inclinata"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [
+    "Deltoidi anteriori",
+    "Tricipiti"
+   ],
+   "type": "multi",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico per mano"
+  },
+  "j_katana": {
+   "id": "j_katana",
+   "name": "Katana ext",
+   "aliases": [
+    "katana"
+   ],
+   "primary": [
+    "Tricipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 1,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico per manubrio"
+  },
+  "j_lat_larga": {
+   "id": "j_lat_larga",
+   "name": "Lat machine presa larga",
+   "aliases": [
+    "lat presa larga",
+    "lat machine larga"
+   ],
+   "primary": [
+    "Dorsali"
+   ],
+   "secondary": [
+    "Bicipiti",
+    "Deltoidi posteriori"
+   ],
+   "type": "fond",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_lat_neutra": {
+   "id": "j_lat_neutra",
+   "name": "Lat presa neutra",
+   "aliases": [
+    "lat neutra",
+    "presa neutra lat"
+   ],
+   "primary": [
+    "Dorsali"
+   ],
+   "secondary": [
+    "Bicipiti"
+   ],
+   "type": "fond",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_legext": {
+   "id": "j_legext",
+   "name": "Leg extension",
+   "aliases": [
+    "leg extension",
+    "leg ext"
+   ],
+   "primary": [
+    "Quadricipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_panca": {
+   "id": "j_panca",
+   "name": "Panca piana (bilanciere)",
+   "aliases": [
+    "panca piana",
+    "panca"
+   ],
+   "primary": [
+    "Petto"
+   ],
+   "secondary": [
+    "Tricipiti",
+    "Deltoidi anteriori"
+   ],
+   "type": "fond",
+   "equip": "bilanciere",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": 20,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico totale con bilanciere da 20 kg"
+  },
+  "j_pulley": {
+   "id": "j_pulley",
+   "name": "Pulley basso",
+   "aliases": [
+    "pulley",
+    "pulley basso",
+    "pulley down"
+   ],
+   "primary": [
+    "Dorsali",
+    "Trapezi"
+   ],
+   "secondary": [
+    "Bicipiti"
+   ],
+   "type": "multi",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_pulley_larga": {
+   "id": "j_pulley_larga",
+   "name": "Pulley basso presa larga",
+   "aliases": [
+    "pulley presa larga"
+   ],
+   "primary": [
+    "Dorsali",
+    "Trapezi"
+   ],
+   "secondary": [
+    "Deltoidi posteriori"
+   ],
+   "type": "multi",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_pushdown": {
+   "id": "j_pushdown",
+   "name": "Push down al cavo alto fune",
+   "aliases": [
+    "push down",
+    "pushdown"
+   ],
+   "primary": [
+    "Tricipiti"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_rdl": {
+   "id": "j_rdl",
+   "name": "Stacchi rumeni",
+   "aliases": [
+    "stacchi"
+   ],
+   "primary": [
+    "Femorali",
+    "Glutei"
+   ],
+   "secondary": [
+    "Lombari"
+   ],
+   "type": "fond",
+   "equip": "bilanciere",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": 20,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico totale con bilanciere da 20 kg"
+  },
+  "j_sgt": {
+   "id": "j_sgt",
+   "name": "Stacchi gambe tese manubri",
+   "aliases": [
+    "stacchi tesi",
+    "stacchi gambe tese"
+   ],
+   "primary": [
+    "Femorali"
+   ],
+   "secondary": [
+    "Glutei",
+    "Lombari"
+   ],
+   "type": "multi",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 1.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico per mano"
+  },
+  "j_shoulder": {
+   "id": "j_shoulder",
+   "name": "Shoulder press",
+   "aliases": [
+    "shoulder press"
+   ],
+   "primary": [
+    "Deltoidi anteriori"
+   ],
+   "secondary": [
+    "Tricipiti",
+    "Deltoidi laterali"
+   ],
+   "type": "multi",
+   "equip": "macchina",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 6,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
+  "j_spinte": {
+   "id": "j_spinte",
+   "name": "Spinte sopra la testa manubri",
+   "aliases": [
+    "spinte sopra",
+    "sopra testa",
+    "spinte su",
+    "spinte sopra la testa",
+    "manubri sopra"
+   ],
+   "primary": [
+    "Deltoidi anteriori"
+   ],
+   "secondary": [
+    "Tricipiti",
+    "Deltoidi laterali"
+   ],
+   "type": "multi",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 1,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico per mano"
+  },
+  "j_squat": {
+   "id": "j_squat",
+   "name": "Squat (kettlebell)",
+   "aliases": [
+    "squat"
+   ],
+   "primary": [
+    "Quadricipiti",
+    "Glutei"
+   ],
+   "secondary": [
+    "Adduttori"
+   ],
+   "type": "fond",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Kettlebell"
+  },
+  "j_y": {
+   "id": "j_y",
+   "name": "Y alzate",
+   "aliases": [
+    "y",
+    "y alzate"
+   ],
+   "primary": [
+    "Deltoidi laterali"
+   ],
+   "secondary": [],
+   "type": "iso",
+   "equip": "manubri",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 1,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  }
+ }
+}
