@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.8.1';
+  const VERSION = '1.8.2';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -504,7 +504,7 @@
   // ---------- Scheda online (link privato, per esempio un gist segreto) ----------
   /** Il link non è mai nel codice: lo inserisce la persona in Altro. Accetta la pagina di un gist, il suo id o un link diretto al JSON. */
   // Schede pubblicate nel repository (sito di GitHub Pages): nomi neutri, l'app mostra il nome della scheda prima di collegarla.
-  const SCHEDE = ['https://pbruno1919.github.io/Palestra/schede/scheda-1.json', 'https://pbruno1919.github.io/Palestra/schede/scheda-2.json'];
+  const SCHEDE = [{ label: 'Scheda B', url: 'https://pbruno1919.github.io/Palestra/schede/scheda-1.json' }, { label: 'Scheda J', url: 'https://pbruno1919.github.io/Palestra/schede/scheda-2.json' }];
   function packSource(u) {
     u = String(u || '').trim();
     const g = u.match(/gist\.github\.com\/(?:[^/\s]+\/)?([0-9a-f]{8,})/i) || u.match(/^([0-9a-f]{20,})$/i);
@@ -1758,7 +1758,7 @@
         ${S.settings.packUrl ? `<p style="margin:0"><b>Collegata</b>${S.settings.packVersion ? ' · versione ' + esc(String(S.settings.packVersion)) : ''}${S.settings.packCheckedAt ? '<br><small>Ultimo controllo: ' + esc(new Date(S.settings.packCheckedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</small>' : ''}${packPending() ? '<br><b>Nuova versione ' + esc(String(packPending().version)) + ' disponibile</b>' : ''}</p>
           <div class="row" style="gap:8px">${packPending() ? '<button class="btn primary small" data-act="applyPackNew">Applica</button>' : '<button class="btn small" data-act="checkPackNow">Controlla ora</button>'}<button class="btn small ghost" data-act="unlinkPack">Scollega</button></div>`
         : `<p style="margin:0">Scegli la tua scheda:</p>
-          <div class="grid2">${SCHEDE.map((x, i) => `<button class="btn" data-act="linkPack" data-url="${x}">Scheda ${i + 1}</button>`).join('')}</div>
+          <div class="grid2">${SCHEDE.map(x => `<button class="btn" data-act="linkPack" data-url="${x.url}">${x.label}</button>`).join('')}</div>
           <details><summary class="muted" style="font-size:13px;cursor:pointer">Oppure incolla un link</summary>
           <input type="url" id="packUrl" placeholder="Link del gist o del file della scheda" autocomplete="off" style="margin-top:8px"><button class="btn block" data-act="linkPack" style="margin-top:8px">Collega</button></details>
           <small>L'app controlla da sola se la scheda cambia e ti avvisa nella home. Sedute e storico non vengono mai toccati. Il link resta solo su questo telefono.</small>`}</div>
