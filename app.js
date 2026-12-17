@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.9.0';
+  const VERSION = '1.9.1';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -470,6 +470,11 @@
     maybeAutoBackup(false);
     if (S.settings.update && !verNewer(S.settings.update.version, VERSION)) { delete S.settings.update; save(); }
     checkForUpdate(false).catch(() => {});
+    if (!nativeStart.done && NAT.onSessionAction) NAT.onSessionAction(a => {
+      if (!S.active || !rest) return;
+      if (a === 'add30') A.restAdd({ dataset: { d: '30' } });
+      else if (a === 'skip') A.restStop();
+    });
     if (!nativeStart.done) NAT.onResume(() => {
       checkForUpdate(false).catch(() => {});
       checkPack(false).catch(() => {});
@@ -1104,8 +1109,9 @@
     const tgt = ex && st ? ex.name + (num(st.reps) > 0 ? ' · ' + (num(st.load) > 0 || ex.loadType !== 'reps' ? loadLabel(ex, num(st.load) || 0) + ' × ' : '') + num(st.reps) : '') : 'Seduta completata';
     const serie = ex ? 'Serie ' + (si + 1) + ' di ' + cur.sets.length : '';
     const start = new Date(a.startedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    if (rest && !rest.fired) return { title: 'Recupero', text: 'Poi: ' + tgt, sub: 'Seduta dalle ' + start, base: rest.end, down: true };
-    return { title: tgt, text: serie ? serie + ' · tempo di seduta' : 'Tempo di seduta', sub: 'Seduta dalle ' + start, base: a.startedAt, down: false };
+    const info = { sessionStart: a.startedAt, setTitle: tgt, setText: (serie ? serie + ' · ' : '') + 'seduta dalle ' + start };
+    if (rest && !rest.fired) return Object.assign(info, { mode: 'rest', base: rest.end, title: 'Poi: ' + tgt, text: info.setText });
+    return Object.assign(info, { mode: 'set' });
   }
   function sessionNotif() { if (NAT && NAT.setSession) NAT.setSession(S && S.settings.notify && S.active ? sessionInfo() : null); }
   function restChanged() {

@@ -153,8 +153,10 @@
     },
     installApk: path => Upd.install({ path }),
     onResume(fn) { resumeFns.push(fn); },
-    /** Notifica fissa della seduta: { title, text, sub, base (ms), down } oppure null per toglierla. */
+    /** Notifica fissa della seduta (layout personalizzato): { mode, title, text, base, sessionStart, setTitle, setText } oppure null. */
     setSession(info) { if (info) quiet(SN.show(info)); else quiet(SN.clear()); },
+    /** Pulsanti della notifica: fn('add30' | 'skip'). */
+    onSessionAction(fn) { quiet(SN.addListener('action', e => { try { fn(e && e.a); } catch (x) {} })); },
     openUrl: url => quiet(Browser.open({ url })),
     onBack(fn) { backHandler = fn; }
   };

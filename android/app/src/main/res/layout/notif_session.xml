@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notifica della seduta, chiusa: etichetta e prossima serie a sinistra, cronometro grande a destra. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/notif_bg" android:orientation="horizontal"
+    android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="14dp"
+    android:paddingTop="6dp" android:paddingBottom="6dp">
+    <ImageView android:layout_width="5dp" android:layout_height="34dp"
+        android:src="@drawable/notif_stripe" android:layout_marginEnd="10dp"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/n_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#FFC20E" android:textSize="11sp" android:textStyle="bold"
+            android:letterSpacing="0.14" android:fontFamily="sans-serif-condensed" android:text="RECUPERO"/>
+        <TextView android:id="@+id/n_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#FFFFFF" android:textSize="14sp" android:fontFamily="sans-serif-medium"
+            android:singleLine="true" android:ellipsize="end"/>
+    </LinearLayout>
+    <Chronometer android:id="@+id/n_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold"
+        android:fontFamily="sans-serif-condensed" android:layout_marginStart="10dp"/>
+</LinearLayout>
