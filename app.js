@@ -1140,6 +1140,18 @@
       document.body.appendChild(host);
       if (!Omino.mount(host, 'st_' + id, { still: true })) { host.remove(); return null; }
       const svg = host.querySelector('svg'); svg.setAttribute('width', '300'); svg.setAttribute('height', '300');
+      // inquadratura stretta sull'omino (il disegno occupa solo una parte del riquadro 600×600)
+      try {
+        // solo omino e attrezzi (i gruppi <g> del disegno), non la linea del pavimento che attraversa tutto
+        const R = svg.getBoundingClientRect(), k = 600 / R.width; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        const world = svg.querySelector(':scope > g');
+        for (const g of world ? world.children : []) { if (g.tagName !== 'g') continue; const r = g.getBoundingClientRect(); if (!r.width) continue;
+          x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
+        const bb = { x: (x0 - R.left) * k, y: (y0 - R.top) * k, width: (x1 - x0) * k, height: (y1 - y0) * k };
+        const m = 40, side = Math.max(bb.width, bb.height) + 2 * m;
+        const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+        if (bb.width > 10 && bb.width < 1e6) svg.setAttribute('viewBox', [cx - side / 2, cy - side / 2, side, side].map(v => v.toFixed(1)).join(' '));
+      } catch (e) {}
       const xml = new XMLSerializer().serializeToString(svg); host.remove();
       const im = new Image();
       im.onload = () => {
