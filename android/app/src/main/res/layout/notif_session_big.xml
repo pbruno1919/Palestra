@@ -23,6 +23,23 @@
         android:fontFamily="sans-serif-medium" android:singleLine="true" android:ellipsize="end"/>
     <TextView android:id="@+id/n_text" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="2dp" android:textColor="#B3FFFFFF" android:textSize="13sp" android:singleLine="true" android:ellipsize="end"/>
+    <LinearLayout android:id="@+id/n_st" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@drawable/notif_st_bg" android:padding="8dp" android:visibility="gone">
+        <ImageView android:id="@+id/n_st_img" android:layout_width="52dp" android:layout_height="52dp"
+            android:layout_marginEnd="10dp" android:scaleType="fitCenter" android:visibility="gone"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/n_st_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#FF2E7E" android:textSize="11sp" android:textStyle="bold"
+                android:letterSpacing="0.12" android:fontFamily="sans-serif-condensed" android:singleLine="true"/>
+            <TextView android:id="@+id/n_st_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" android:textSize="15sp" android:fontFamily="sans-serif-medium"
+                android:singleLine="true" android:ellipsize="end"/>
+            <TextView android:id="@+id/n_st_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#B3FFFFFF" android:textSize="12sp" android:singleLine="true" android:ellipsize="end"/>
+        </LinearLayout>
+    </LinearLayout>
     <LinearLayout android:id="@+id/n_btns" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="12dp" android:orientation="horizontal">
         <TextView android:id="@+id/n_add" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1"

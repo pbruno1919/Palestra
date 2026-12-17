@@ -7,6 +7,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Base64;
 import android.os.Build;
 import android.os.SystemClock;
 import android.view.View;
@@ -37,6 +40,9 @@ public class SessionNotifPlugin extends Plugin {
     private String label = "SEDUTA", title = "", text = "", restText = "", setTitle = "", setText = "";
     private long base = 0, sessionStart = 0;
     private boolean down = false;
+    // promemoria stretching (solo notifica aperta); stLabel vuoto = nascosto
+    private String stLabel = "", stName = "", stSub = "", stImgB64 = "";
+    private Bitmap stImg = null;
     private BroadcastReceiver receiver;
 
     @Override
@@ -76,6 +82,7 @@ public class SessionNotifPlugin extends Plugin {
     }
 
     private void showSet() {
+        stLabel = "";
         down = false; base = sessionStart; label = "SEDUTA"; title = setTitle; text = setText;
     }
 
@@ -97,6 +104,15 @@ public class SessionNotifPlugin extends Plugin {
             rv.setViewVisibility(R.id.n_btns, down ? View.VISIBLE : View.GONE);
             rv.setOnClickPendingIntent(R.id.n_add, action("add30", 1));
             rv.setOnClickPendingIntent(R.id.n_skip, action("skip", 2));
+            boolean st = stLabel.length() > 0;
+            rv.setViewVisibility(R.id.n_st, st ? View.VISIBLE : View.GONE);
+            if (st) {
+                rv.setTextViewText(R.id.n_st_label, stLabel);
+                rv.setTextViewText(R.id.n_st_name, stName);
+                rv.setTextViewText(R.id.n_st_sub, stSub);
+                if (stImg != null) { rv.setImageViewBitmap(R.id.n_st_img, stImg); rv.setViewVisibility(R.id.n_st_img, View.VISIBLE); }
+                else rv.setViewVisibility(R.id.n_st_img, View.GONE);
+            }
         }
         return rv;
     }
@@ -141,6 +157,15 @@ public class SessionNotifPlugin extends Plugin {
                 title = call.getString("title", ""); text = call.getString("text", "");
             } else {
                 showSet();
+            }
+            stLabel = call.getString("stLabel", "");
+            stName = call.getString("stName", "");
+            stSub = call.getString("stSub", "");
+            String b64 = call.getString("stImg", "");
+            if (b64.length() == 0) { stImg = null; stImgB64 = ""; }
+            else if (!b64.equals(stImgB64)) {
+                try { byte[] raw = Base64.decode(b64, Base64.DEFAULT); stImg = BitmapFactory.decodeByteArray(raw, 0, raw.length); stImgB64 = b64; }
+                catch (Exception e) { stImg = null; stImgB64 = ""; }
             }
             post();
             call.resolve();

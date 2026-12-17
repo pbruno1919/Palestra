@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.9.1';
+  const VERSION = '1.9.2';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -1086,12 +1086,12 @@
     const now = Date.now(), ph = st.phases[st.i];
     if (now >= st.until) {
       if (st.i + 1 < st.phases.length) {
-        st.i++; st.until = now + st.phases[st.i].sec * 1000;
+        st.i++; st.until = now + st.phases[st.i].sec * 1000; sessionNotif();
         if (S.settings.vibrate) vib(st.phases[st.i].sw ? [200, 100, 200] : [300]);
       } else {
         const s = SC().byId(st.id);
         S.active.stretchLog.push({ id: st.id, group: s.group, sec: st.phases.filter(p => !p.sw).reduce((a, p) => a + p.sec, 0) });
-        st.phase = 'done'; save(); if (S.settings.vibrate) vib([500]); renderTimerBar(); return;
+        st.phase = 'done'; save(); if (S.settings.vibrate) vib([500]); renderTimerBar(); sessionNotif(); return;
       }
     }
     const left = Math.ceil((st.until - now) / 1000), a = $('#stNum'), b = $('#stPh');
@@ -1110,8 +1110,50 @@
     const serie = ex ? 'Serie ' + (si + 1) + ' di ' + cur.sets.length : '';
     const start = new Date(a.startedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
     const info = { sessionStart: a.startedAt, setTitle: tgt, setText: (serie ? serie + ' · ' : '') + 'seduta dalle ' + start };
+    Object.assign(info, stretchNotif());
     if (rest && !rest.fired) return Object.assign(info, { mode: 'rest', base: rest.end, title: 'Poi: ' + tgt, text: info.setText });
     return Object.assign(info, { mode: 'set' });
+  }
+  // Promemoria dello stretching nella notifica aperta: proposto, in corso o fatto (non quando hai scelto di riposare)
+  function stretchNotif() {
+    const st = rest && rest.st; if (!st || !st.id || !window.StretchCat) return {};
+    if (rest.fired && st.phase !== 'run') return {};
+    const s = SC().byId(st.id); if (!s) return {};
+    const g = (SC().GNAME[s.group] || '').toUpperCase(), dur = s.sides > 1 ? '30″ per lato' : '30″';
+    const o = st.phase === 'run' ? { stLabel: 'STRETCHING IN CORSO · ' + g, stSub: (st.phases && st.phases[st.i] ? st.phases[st.i].label + ' · ' : '') + dur }
+      : st.phase === 'done' ? { stLabel: 'STRETCHING FATTO · ' + g, stSub: 'Ora riposa fino alla prossima serie' }
+      : st.phase === 'suggest' ? { stLabel: 'STRETCHING · ' + g, stSub: dur + ' · apri l\'app per iniziare' } : null;
+    if (!o) return {};
+    o.stName = s.name;
+    const img = stretchImg(s.id); if (img) o.stImg = img;
+    return o;
+  }
+  // Miniatura dell'omino per la notifica: SVG disegnato fuori schermo e convertito in PNG una volta per allungamento
+  const stImgs = {};
+  function stretchImg(id) {
+    if (stImgs[id] !== undefined) return stImgs[id];
+    stImgs[id] = null;
+    if (!NAT || !window.Omino) return null;
+    try {
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed;left:-2000px;top:0;width:300px;height:300px';
+      document.body.appendChild(host);
+      if (!Omino.mount(host, 'st_' + id, { still: true })) { host.remove(); return null; }
+      const svg = host.querySelector('svg'); svg.setAttribute('width', '300'); svg.setAttribute('height', '300');
+      const xml = new XMLSerializer().serializeToString(svg); host.remove();
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = c.height = 192;
+          const x = c.getContext('2d'); x.fillStyle = '#F5F7FC'; x.beginPath();
+          if (x.roundRect) x.roundRect(0, 0, 192, 192, 22); else x.rect(0, 0, 192, 192); x.fill();
+          x.drawImage(im, 4, 4, 184, 184);
+          stImgs[id] = c.toDataURL('image/png').split(',')[1]; sessionNotif();
+        } catch (e) {}
+      };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    } catch (e) {}
+    return null;
   }
   function sessionNotif() { if (NAT && NAT.setSession) NAT.setSession(S && S.settings.notify && S.active ? sessionInfo() : null); }
   function restChanged() {
@@ -2064,11 +2106,11 @@
     stStart() {
       if (!rest || !rest.st) return; const s = window.StretchCat.byId(rest.st.id); if (!s) return;
       const ph = window.StretchCat.phases(s);
-      Object.assign(rest.st, { phase: 'run', phases: ph, i: 0, until: Date.now() + ph[0].sec * 1000 }); haptic(); renderTimerBar();
+      Object.assign(rest.st, { phase: 'run', phases: ph, i: 0, until: Date.now() + ph[0].sec * 1000 }); haptic(); renderTimerBar(); sessionNotif();
     },
-    stNext() { if (!rest || !rest.st) return; const st = rest.st; rest.st = newStretch(st.restSec, st.skip.concat(st.id ? [st.id] : []), st.id); haptic(); renderTimerBar(); },
-    stRest() { if (rest && rest.st) { rest.st.phase = 'rest'; renderTimerBar(); } },
-    stStop() { if (rest && rest.st) { rest.st.phase = 'suggest'; renderTimerBar(); } },
+    stNext() { if (!rest || !rest.st) return; const st = rest.st; rest.st = newStretch(st.restSec, st.skip.concat(st.id ? [st.id] : []), st.id); haptic(); renderTimerBar(); sessionNotif(); },
+    stRest() { if (rest && rest.st) { rest.st.phase = 'rest'; renderTimerBar(); sessionNotif(); } },
+    stStop() { if (rest && rest.st) { rest.st.phase = 'suggest'; renderTimerBar(); sessionNotif(); } },
     stZoom(el) {
       const s = window.StretchCat.byId(el.dataset.id); if (!s) return;
       openModal(`<div class="sheet-head"><h2>${esc(s.name)}</h2><button class="btn icon small" data-act="closeModal">${ICON.x}</button></div>
