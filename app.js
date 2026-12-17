@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.7.1';
+  const VERSION = '1.8.0';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -760,6 +760,7 @@
           <div class="gb-t">Inizia<br>l'allenamento</div><div class="gb-m">${esc(motto(kind))}</div></div>
         <div class="gb-go">${ICON.arrow}</div>
       </div>
+      <label class="switch stswitch"><span>Stretching tra le serie<small>Durante il recupero ti propone un allungamento di un muscolo che oggi non alleni</small></span><input type="checkbox" data-act="toggleInterStretch" ${S.settings.interStretch ? 'checked' : ''}></label>
       <h1 style="margin-top:18px">${esc(d.name)}</h1>
       <div class="pv-list">${items || '<div class="empty">Nessun esercizio in questo giorno</div>'}</div>
       <button class="btn primary block" data-act="startDay" data-day="${d.id}" style="margin-top:14px">Inizia l'allenamento</button>`;
@@ -812,7 +813,7 @@
     const wk = S.block.currentWeek || 1;
     const entries = day ? day.items.map(it => makeEntry(it.exId, it.weeks[wk - 1] || it.weeks[it.weeks.length - 1], it)) : [];
     ui.preview = null; ui.noteOpen = {}; ui.sessOpen = null;
-    S.active = { id: D.uid(), date: L.todayISO(), dayId: day ? day.id : null, week: day ? wk : null, startedAt: Date.now(), entries, notes: '' };
+    S.active = { id: D.uid(), date: L.todayISO(), dayId: day ? day.id : null, week: day ? wk : null, startedAt: Date.now(), entries, notes: '', stretchOn: !!S.settings.interStretch, stretchLog: [] };
     unlockAudio();
     save(true);
     acquireWakeLock();
@@ -999,6 +1000,8 @@
     }
     const dur = Math.round((Date.now() - a.startedAt) / 1000);
     const session = { id: a.id, date: a.date, dayId: a.dayId, week: a.week, imported: false, entries, notes: a.notes || '', durationSec: dur };
+    if (a.stretchLog && a.stretchLog.length) session.stretch = a.stretchLog;
+    const stretchBy = {}; (a.stretchLog || []).forEach(l => { stretchBy[l.group] = (stretchBy[l.group] || 0) + l.sec; });
     S.sessions.push(session);
     S.sessions.sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
     S.active = null;
@@ -1021,6 +1024,7 @@
         <div class="stat"><div class="v">${prs.length}</div><div class="k">Record</div></div>
       </div>
       ${prs.length ? '<h2>Record</h2>' + prs.map(x => `<div class="hint pr">${esc(x)}</div>`).join('') : ''}
+      ${Object.keys(stretchBy).length ? '<h2>Stretching tra le serie</h2><div class="stsum">' + Object.entries(stretchBy).sort((x, y) => y[1] - x[1]).map(([g, sec]) => `<div><span>${esc(window.StretchCat.GNAME[g] || g)}</span><b>${sec >= 60 ? Math.floor(sec / 60) + ' min ' + (sec % 60 ? sec % 60 + '″' : '') : sec + '″'}</b></div>`).join('') + '</div>' : ''}
       ${weekComplete ? `<div class="sep"></div><p>Hai completato tutti i giorni di <b>${weekLabel(p, session.week)}</b>.</p>
         <button class="btn primary block" data-act="nextWeek">Passa a ${weekLabel(p, session.week + 1)}</button>` : ''}
       <div style="height:8px"></div>
@@ -1037,9 +1041,51 @@
   // ======================================================================
   function startRest(sec, label) {
     rest = { end: Date.now() + sec * 1000, total: sec, label: label || '', fired: false };
+    if (S.active && S.active.stretchOn && window.StretchCat) rest.st = newStretch(sec);
     restChanged();
     ensureTick();
     renderTimerBar();
+  }
+  // ---------- Stretching tra le serie ----------
+  const SC = () => window.StretchCat;
+  function stretchBlock() { return SC().blocked((S.active ? S.active.entries : []).map(e => S.exercises[e.exId])); }
+  function newStretch(sec, skip, last) {
+    const s = SC().pick(stretchBlock(), sec, S.active.stretchLog, skip, last);
+    return s ? { id: s.id, phase: 'suggest', skip: skip || [], restSec: sec } : { id: null, phase: 'none', skip: skip || [], restSec: sec };
+  }
+  function stretchPanel() {
+    if (!rest || !rest.st || !S.active) return '';
+    const st = rest.st;
+    if (st.phase === 'rest') return '';
+    if (st.phase === 'none') return `<div class="stp"><div class="stp-txt"><b>Nessuno stretching adatto</b><small>${st.skip.length ? 'Hai visto tutte le proposte per questo recupero.' : 'Il recupero è troppo corto o i muscoli liberi sono finiti.'}</small></div></div>`;
+    const s = SC().byId(st.id); if (!s) return '';
+    const head = `<div class="stp-thumb" data-act="stZoom" data-id="${s.id}" role="button" aria-label="Ingrandisci"><div class="stp-anim" data-st="${s.id}"></div></div>
+      <div class="stp-txt"><span class="stp-k">${st.phase === 'done' ? 'Fatto · ' : 'Durante il recupero · '}${esc(SC().GNAME[s.group] || '')}</span><b>${esc(s.name)}</b><small>${s.sides > 1 ? '30″ per lato' : '30″'}</small></div>`;
+    let btns;
+    if (st.phase === 'run') btns = `<div class="stp-run"><span id="stPh"></span><span class="stp-num" id="stNum">–</span><button class="btn small ghost" data-act="stStop">Stop</button></div>`;
+    else if (st.phase === 'done') btns = `<div class="stp-btns"><button class="btn small ghost" data-act="stRest">Ok, riposo</button></div>`;
+    else btns = `<div class="stp-btns"><button class="btn small primary" data-act="stStart">Inizia</button><button class="btn small" data-act="stNext">Un altro</button><button class="btn small ghost" data-act="stRest">Nessuno stretching, devo riposare</button></div>`;
+    return `<div class="stp">${head}${btns}</div>`;
+  }
+  function mountStretchThumb() {
+    const el = document.querySelector('#timerbar .stp-anim:not([data-m])'); if (!el || !window.Omino) return;
+    el.setAttribute('data-m', '1'); Omino.mount(el, 'st_' + el.dataset.st, rest && rest.st && rest.st.phase === 'run' ? {} : { still: true });
+  }
+  function stretchTick() {
+    const st = rest.st; if (st.phase !== 'run') return;
+    const now = Date.now(), ph = st.phases[st.i];
+    if (now >= st.until) {
+      if (st.i + 1 < st.phases.length) {
+        st.i++; st.until = now + st.phases[st.i].sec * 1000;
+        if (S.settings.vibrate) vib(st.phases[st.i].sw ? [200, 100, 200] : [300]);
+      } else {
+        const s = SC().byId(st.id);
+        S.active.stretchLog.push({ id: st.id, group: s.group, sec: st.phases.filter(p => !p.sw).reduce((a, p) => a + p.sec, 0) });
+        st.phase = 'done'; save(); if (S.settings.vibrate) vib([500]); renderTimerBar(); return;
+      }
+    }
+    const left = Math.ceil((st.until - now) / 1000), a = $('#stNum'), b = $('#stPh');
+    if (a) a.textContent = left + '″'; if (b) b.textContent = st.phases[st.i].label;
   }
   // Nell'APK la fine del recupero viene anche programmata come notifica di sistema,
   // attiva solo quando l'app va in secondo piano o lo schermo si spegne.
@@ -1054,7 +1100,8 @@
   function tick() {
     if (!S || (!S.active && !rest)) { clearInterval(tickHandle); tickHandle = null; renderTimerBar(); return; }
     if (rest && !rest.fired && Date.now() >= rest.end) { rest.fired = true; rest.firedAt = Date.now(); onRestEnd(); }
-    if (rest && rest.fired && Date.now() - rest.firedAt > 15000) rest = null;
+    if (rest && rest.st) stretchTick();
+    if (rest && rest.fired && Date.now() - rest.firedAt > 15000 && !(rest.st && rest.st.phase === 'run')) { rest = null; renderTimerBar(); }
     updateTimerBar();
   }
   function ringSVG(size, stroke, id) {
@@ -1073,8 +1120,8 @@
         <button class="btn small" data-act="restAdd" data-d="-30">−30</button>
         <button class="btn small" data-act="restAdd" data-d="30">+30</button>
         <button class="btn small icon" data-act="restStop" aria-label="Ferma">${ICON.x}</button>
-      </div></div>`;
-    updateTimerBar();
+      </div></div>${stretchPanel()}`;
+    updateTimerBar(); mountStretchThumb();
   }
   function setArc(id, frac) {
     const a = document.getElementById(id); if (!a) return;
@@ -1983,6 +2030,23 @@
     },
 
     // allenamento
+    toggleInterStretch(el) { S.settings.interStretch = !!el.checked; if (S.active) S.active.stretchOn = S.settings.interStretch; save(); haptic(); },
+    stStart() {
+      if (!rest || !rest.st) return; const s = window.StretchCat.byId(rest.st.id); if (!s) return;
+      const ph = window.StretchCat.phases(s);
+      Object.assign(rest.st, { phase: 'run', phases: ph, i: 0, until: Date.now() + ph[0].sec * 1000 }); haptic(); renderTimerBar();
+    },
+    stNext() { if (!rest || !rest.st) return; const st = rest.st; rest.st = newStretch(st.restSec, st.skip.concat(st.id ? [st.id] : []), st.id); haptic(); renderTimerBar(); },
+    stRest() { if (rest && rest.st) { rest.st.phase = 'rest'; renderTimerBar(); } },
+    stStop() { if (rest && rest.st) { rest.st.phase = 'suggest'; renderTimerBar(); } },
+    stZoom(el) {
+      const s = window.StretchCat.byId(el.dataset.id); if (!s) return;
+      openModal(`<div class="sheet-head"><h2>${esc(s.name)}</h2><button class="btn icon small" data-act="closeModal">${ICON.x}</button></div>
+        <div class="anim-box st-zoom"><div id="stZoomAnim" style="width:100%;height:100%"></div></div>
+        <p style="margin:10px 0 4px">${esc(s.how)}</p><ul class="updnotes">${s.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+        <p class="muted" style="font-size:13px">${s.sides > 1 ? '30″ per lato' : '30″'} · allunga: ${esc(window.StretchCat.GNAME[s.group])}</p>`);
+      Omino.mount($('#stZoomAnim'), 'st_' + s.id, {});
+    },
     async startDay(el) {
       const id = el.dataset.day;
       if (id && dayDone(id, S.block.currentWeek) && !(await confirmBox('Questo giorno risulta già fatto in questa settimana. Iniziarlo di nuovo?', 'Inizia'))) return;

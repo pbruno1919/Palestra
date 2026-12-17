@@ -426,3 +426,22 @@ details[open] > summary .sc-chev::before { transform: rotate(-135deg); top: 9px;
 .sc-go { color: var(--muted); font-size: 20px; }
 .sc-more > summary { font-family: var(--display); font-weight: 600; font-size: 16px; justify-content: space-between; }
 .sc-more .sc-body { padding-top: 12px; }
+
+/* 1.8.0 — stretching tra le serie */
+.stswitch { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.stswitch small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.stp { max-width: 640px; margin: 8px auto 2px; display: grid; grid-template-columns: 64px 1fr; gap: 6px 12px; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
+.stp-thumb { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: #F5F7FC; cursor: zoom-in; }
+.stp-anim, .stp-anim > div { width: 100%; height: 100%; }
+.stp-anim svg { width: 100%; height: 100%; display: block; }
+.stp-txt { display: flex; flex-direction: column; min-width: 0; }
+.stp-txt b { font-size: 15px; line-height: 1.2; }
+.stp-txt small { color: var(--muted); font-size: 12px; }
+.stp-k { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--pink, #FF2E7E); }
+.stp-btns, .stp-run { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stp-btns .btn.ghost { flex-basis: 100%; }
+.stp-run { justify-content: space-between; font-weight: 600; }
+.stp-num { font-family: var(--display); font-size: 26px; color: var(--pink, #FF2E7E); }
+.st-zoom { aspect-ratio: 1 / 1; max-height: 60vh; }
+.stsum { display: grid; gap: 4px; margin-bottom: 8px; }
+.stsum div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 4px 0; }
