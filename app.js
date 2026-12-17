@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.8.2';
+  const VERSION = '1.9.0';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -464,6 +464,9 @@
   function nativeStart() {
     if (!NAT || !S) return;
     if (!S.settings.nativeInit) { S.settings.nativeInit = true; S.settings.notify = true; save(true); }
+    // 1.9.0: Bruno non sentiva nulla a fine recupero perché il suono era spento; lo attiviamo una volta (si toglie in Altro)
+    if (!S.settings.soundOn190) { S.settings.soundOn190 = true; if (!S.settings.sound) { S.settings.sound = true; setTimeout(() => toast('Suono a fine recupero attivato (lo togli in Altro)', 3500), 800); } save(true); }
+    sessionNotif();
     maybeAutoBackup(false);
     if (S.settings.update && !verNewer(S.settings.update.version, VERSION)) { delete S.settings.update; save(); }
     checkForUpdate(false).catch(() => {});
@@ -820,7 +823,7 @@
     save(true);
     acquireWakeLock();
     if (NAT && S.settings.notify) NAT.notifyPermission().then(ok => { if (!ok) toast('Notifiche non permesse: a schermo spento non ti avviso', 3500); });
-    ensureTick();
+    ensureTick(); sessionNotif();
     window.scrollTo(0, 0);
     render();
   }
@@ -1091,7 +1094,22 @@
   }
   // Nell'APK la fine del recupero viene anche programmata come notifica di sistema,
   // attiva solo quando l'app va in secondo piano o lo schermo si spegne.
+  // Notifica fissa della seduta (solo APK): esercizio, carico e cronometro di recupero o di seduta
+  function sessionInfo() {
+    const a = S && S.active; if (!a) return null;
+    let cur = null, si = 0;
+    for (const e of a.entries) { const k = e.sets.findIndex(x => !x.done); if (k >= 0) { cur = e; si = k; break; } }
+    const ex = cur && S.exercises[cur.exId];
+    const st = cur && cur.sets[si];
+    const tgt = ex && st ? ex.name + (num(st.reps) > 0 ? ' · ' + (num(st.load) > 0 || ex.loadType !== 'reps' ? loadLabel(ex, num(st.load) || 0) + ' × ' : '') + num(st.reps) : '') : 'Seduta completata';
+    const serie = ex ? 'Serie ' + (si + 1) + ' di ' + cur.sets.length : '';
+    const start = new Date(a.startedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    if (rest && !rest.fired) return { title: 'Recupero', text: 'Poi: ' + tgt, sub: 'Seduta dalle ' + start, base: rest.end, down: true };
+    return { title: tgt, text: serie ? serie + ' · tempo di seduta' : 'Tempo di seduta', sub: 'Seduta dalle ' + start, base: a.startedAt, down: false };
+  }
+  function sessionNotif() { if (NAT && NAT.setSession) NAT.setSession(S && S.settings.notify && S.active ? sessionInfo() : null); }
   function restChanged() {
+    sessionNotif();
     if (!NAT) return;
     NAT.setRest(rest && !rest.fired ? { end: rest.end, label: rest.label, enabled: !!S.settings.notify } : null);
   }
@@ -1159,6 +1177,7 @@
   }
   function onRestEnd() {
     const st = S.settings;
+    sessionNotif();
     if (NAT) {
       if (NAT.isBackground()) return; // ci pensa la notifica programmata
       NAT.setRest(null);
@@ -2057,7 +2076,7 @@
       if (id && dayDone(id, S.block.currentWeek) && !(await confirmBox('Questo giorno risulta già fatto in questa settimana. Iniziarlo di nuovo?', 'Inizia'))) return;
       startSession(id);
     },
-    toggleSet(el) { haptic(); toggleSet(+el.dataset.e, +el.dataset.s); },
+    toggleSet(el) { haptic(); toggleSet(+el.dataset.e, +el.dataset.s); sessionNotif(); },
     stepSet(el) {
       const e = S.active.entries[+el.dataset.e]; const s = e.sets[+el.dataset.s];
       const ex = S.exercises[e.exId]; const f = el.dataset.f; const d = +el.dataset.d; haptic();

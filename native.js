@@ -15,6 +15,7 @@
   const Share = reg('Share');
   const Browser = reg('Browser');
   const Upd = reg('ApkUpdater');
+  const SN = reg('SessionNotif');
 
   const REST_ID = 7001;
   const CHANNEL = 'recupero';
@@ -152,6 +153,8 @@
     },
     installApk: path => Upd.install({ path }),
     onResume(fn) { resumeFns.push(fn); },
+    /** Notifica fissa della seduta: { title, text, sub, base (ms), down } oppure null per toglierla. */
+    setSession(info) { if (info) quiet(SN.show(info)); else quiet(SN.clear()); },
     openUrl: url => quiet(Browser.open({ url })),
     onBack(fn) { backHandler = fn; }
   };
