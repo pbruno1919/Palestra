@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.9.2';
+  const VERSION = '1.10.0';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -918,7 +918,7 @@
           <button data-act="stepSet" data-e="${i}" data-s="${j}" data-f="reps" data-d="1">+</button></div>
         <select data-set="${i}:${j}:rpe">${rpeOpts(s.rpe)}</select>
         <button class="check ${s.done ? 'on' : ''}" data-act="toggleSet" data-e="${i}" data-s="${j}" aria-label="Fatta">${ICON.check}</button>
-      </div>${ui.noteOpen[i + ':' + j] || s.note ? `<input type="text" class="set-note" data-set="${i}:${j}:note" value="${esc(s.note || '')}" placeholder="Nota della serie ${j + 1}">` : ''}`).join('');
+      </div>${s.done && s.gap != null ? `<div class="set-gap">${j ? 'dalla serie prima' : 'dall’ultima serie'} ${mmss(s.gap)}</div>` : ''}${ui.noteOpen[i + ':' + j] || s.note ? `<input type="text" class="set-note" data-set="${i}:${j}:note" value="${esc(s.note || '')}" placeholder="Nota della serie ${j + 1}">` : ''}`).join('');
 
     const menuOpen = ui.sessionMenu === i;
     const open = ui.sessOpen === i;
@@ -966,7 +966,18 @@
     const s = e.sets[j];
     if (!s.done && !(num(s.reps) > 0)) { toast('Inserisci le ripetizioni'); return; }
     s.done = !s.done;
+    const A = S.active;
+    if (!s.done) {
+      delete s.at; delete s.gap; delete s.rest;
+      A.lastTick = Math.max(0, ...A.entries.flatMap(x => x.sets).filter(x => x.done && x.at).map(x => x.at));
+      if (A.restRef && A.restRef[0] === i && A.restRef[1] === j) A.restRef = null;
+    }
     if (s.done) {
+      // tempi per l'analisi: ora della spunta, secondi dalla spunta precedente (recupero + durata della serie)
+      const now = Date.now();
+      if (rest && !rest.fired) restLog(rest.total - Math.max(0, (rest.end - now) / 1000)); // recupero interrotto spuntando la serie dopo
+      s.at = now; s.gap = A.lastTick ? Math.round((now - A.lastTick) / 1000) : null;
+      A.lastTick = now; A.restRef = [i, j];
       // propaga carico e ripetizioni alle serie successive non ancora fatte, se vuote
       for (let k = j + 1; k < e.sets.length; k++) {
         if (e.sets[k].done) continue;
@@ -975,7 +986,8 @@
       }
       const ex = S.exercises[e.exId];
       const isLastOfEntry = e.sets.every(x => x.done);
-      startRest(restFor(ex), isLastOfEntry ? 'Prossimo esercizio' : ex.name);
+      s.rest = restFor(ex);
+      startRest(s.rest, isLastOfEntry ? 'Prossimo esercizio' : ex.name);
     }
     save();
     renderKeepScroll();
@@ -991,7 +1003,8 @@
     const a = S.active;
     const entries = a.entries.map(e => ({
       exId: e.exId,
-      sets: e.sets.filter(s => s.done && num(s.reps) > 0).map(s => Object.assign({ load: num(s.load) || 0, reps: num(s.reps), rpe: num(s.rpe) }, s.note ? { note: s.note.trim() } : {})),
+      sets: e.sets.filter(s => s.done && num(s.reps) > 0).map(s => Object.assign({ load: num(s.load) || 0, reps: num(s.reps), rpe: num(s.rpe) }, s.note ? { note: s.note.trim() } : {},
+        s.at ? { at: s.at } : {}, s.gap != null ? { gap: s.gap } : {}, s.rest != null ? { rest: s.rest } : {})),
       note: e.note || ''
     })).filter(e => e.sets.length);
     if (!entries.length) {
@@ -1049,6 +1062,11 @@
   // ======================================================================
   // Timer di recupero, vibrazione, schermo acceso
   // ======================================================================
+  /** Aggiorna il recupero registrato sulla serie che l'ha fatto partire (secondi effettivi del timer). */
+  function restLog(sec) {
+    const A = S.active, r = A && A.restRef; if (!r) return;
+    const st = A.entries[r[0]] && A.entries[r[0]].sets[r[1]]; if (st && st.done) st.rest = Math.max(0, Math.round(sec));
+  }
   function startRest(sec, label) {
     rest = { end: Date.now() + sec * 1000, total: sec, label: label || '', fired: false };
     if (S.active && S.active.stretchOn && window.StretchCat) rest.st = newStretch(sec);
@@ -1906,7 +1924,7 @@
       <div><label class="f">Giorno</label><select id="esDay"><option value="">${s.imported ? 'Storico' : 'Seduta libera'}</option>${p ? p.days.map(d => `<option value="${d.id}" ${d.id === s.dayId ? 'selected' : ''}>${esc(d.name)}</option>`).join('') : ''}</select></div></div>
       <label class="f">Serie: carico x rip @RPE, separate da virgole (es. 85x5, 85x5@8)</label>
       ${s.entries.map((e, k) => `<div class="card tight"><b>${esc(exName(e.exId))}</b>${e.note ? `<div class="muted" style="font-size:14px">${esc(e.note)}</div>` : ''}${e.sets.some(x => x.note) ? `<div class="muted" style="font-size:13px">${e.sets.map((x, n) => x.note ? 'Serie ' + (n + 1) + ': ' + esc(x.note) : '').filter(Boolean).join(' · ')}</div>` : ''}
-        <input type="text" id="es${k}" value="${esc(setsTxt(e))}" style="margin-top:6px"></div>`).join('')}
+        <input type="text" id="es${k}" value="${esc(setsTxt(e))}" style="margin-top:6px">${e.sets.some(x => x.gap != null || x.rest != null) ? `<div class="muted" style="font-size:13px;margin-top:4px">Tempi: ${e.sets.map((x, n) => 'S' + (n + 1) + ' ' + (x.gap != null ? mmss(x.gap) : '–') + (x.rest != null ? ' (rec. ' + mmss(x.rest) + ')' : '')).join(' · ')}</div>` : ''}</div>`).join('')}
       ${s.notes ? `<small>${esc(s.notes)}</small>` : ''}
       <div class="grid2" style="margin-top:14px"><button class="btn danger" data-act="deleteSession" data-id="${s.id}">Elimina seduta</button>
       <button class="btn primary" data-act="saveSession" data-id="${s.id}">Salva</button></div>`);
@@ -1941,11 +1959,12 @@
     download('palestra-backup-' + L.todayISO() + '.json', JSON.stringify(data, null, 1));
   }
   function exportCSV() {
-    const rows = [['data', 'giorno', 'settimana', 'esercizio', 'serie', 'carico', 'unita', 'ripetizioni', 'rpe', 'storico']];
+    const rows = [['data', 'giorno', 'settimana', 'esercizio', 'serie', 'carico', 'unita', 'ripetizioni', 'rpe', 'ora', 'tempo_dalla_serie_prima_s', 'recupero_timer_s', 'storico']];
+    const hm = t => t ? new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
     for (const s of S.sessions) {
       for (const e of s.entries) {
         const ex = S.exercises[e.exId];
-        e.sets.forEach((x, k) => rows.push([s.date, sessionTitle(s), s.week || '', exName(e.exId), k + 1, String(x.load).replace('.', ','), unitOf(ex), x.reps, x.rpe == null ? '' : String(x.rpe).replace('.', ','), s.imported ? 'si' : '']));
+        e.sets.forEach((x, k) => rows.push([s.date, sessionTitle(s), s.week || '', exName(e.exId), k + 1, String(x.load).replace('.', ','), unitOf(ex), x.reps, x.rpe == null ? '' : String(x.rpe).replace('.', ','), hm(x.at), x.gap == null ? '' : x.gap, x.rest == null ? '' : x.rest, s.imported ? 'si' : '']));
       }
     }
     const csv = rows.map(r => r.map(v => /[;"\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(';')).join('\n');
@@ -2185,8 +2204,8 @@
     finishSession() { finishSession(); },
     async discardSession() { if (await confirmBox('Annullare la seduta? Le serie segnate non verranno salvate.', 'Annulla seduta')) discardSession(); },
     startRestManual(el) { const e = S.active.entries[+el.dataset.e]; const ex = S.exercises[e.exId]; unlockAudio(); startRest(restFor(ex), ex.name); },
-    restAdd(el) { if (!rest) return; if (rest.fired) { rest = null; restChanged(); updateTimerBar(); return; } rest.end += (+el.dataset.d) * 1000; rest.total = Math.max(1, rest.total + (+el.dataset.d)); restChanged(); updateTimerBar(); },
-    restStop() { rest = null; restChanged(); updateTimerBar(); },
+    restAdd(el) { if (!rest) return; if (rest.fired) { rest = null; restChanged(); updateTimerBar(); return; } rest.end += (+el.dataset.d) * 1000; rest.total = Math.max(1, rest.total + (+el.dataset.d)); restLog(rest.total); save(); restChanged(); updateTimerBar(); },
+    restStop() { if (rest && !rest.fired) { restLog(rest.total - Math.max(0, (rest.end - Date.now()) / 1000)); save(); } rest = null; restChanged(); updateTimerBar(); },
     nextWeek() { const p = program(); S.block.currentWeek = Math.min(p.weeks, S.block.currentWeek + 1); save(); closeModal(); render(); toast('Ora sei in ' + weekLabel(p, S.block.currentWeek)); },
     allSessions() { sessionsListModal(); },
     editSession(el) { editSessionModal(el.dataset.id); },
@@ -2195,7 +2214,7 @@
       s.date = $('#esDate').value || s.date;
       const day = $('#esDay').value; s.dayId = day || null;
       if (day && !s.week) s.week = S.block.currentWeek;
-      s.entries.forEach((e, k) => { const old = e.sets; e.sets = parseSetsText($('#es' + k).value); e.sets.forEach((x, n) => { if (old[n] && old[n].note) x.note = old[n].note; }); });
+      s.entries.forEach((e, k) => { const old = e.sets; e.sets = parseSetsText($('#es' + k).value); e.sets.forEach((x, n) => { const o = old[n]; if (!o) return; if (o.note) x.note = o.note; ['at', 'gap', 'rest'].forEach(f => { if (o[f] != null) x[f] = o[f]; }); }); });
       s.entries = s.entries.filter(e => e.sets.length);
       S.sessions.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
       save(); closeModal(); render(); toast('Seduta aggiornata');
