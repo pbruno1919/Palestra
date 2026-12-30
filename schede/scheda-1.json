@@ -1,6 +1,6 @@
 {
  "app": "palestra-scheda",
- "version": 2,
+ "version": 3,
  "updated": "30 dic 2026",
  "program": {
   "id": "blocco6",
@@ -51,41 +51,41 @@
       "note": "Primo esercizio"
      },
      {
-      "exId": "bulgaro",
+      "exId": "atg_split",
       "weeks": [
        {
-        "sets": 3,
+        "sets": 2,
         "reps": 8,
-        "load": 30,
-        "note": ""
+        "load": 0,
+        "note": "Step di 15-20 cm"
        },
        {
-        "sets": 3,
-        "reps": 9,
-        "load": 30,
-        "note": ""
-       },
-       {
-        "sets": 3,
+        "sets": 2,
         "reps": 10,
-        "load": 30,
-        "note": ""
-       },
-       {
-        "sets": 3,
-        "reps": 8,
-        "load": 32.5,
-        "note": ""
+        "load": 0,
+        "note": "Step di 15-20 cm"
        },
        {
         "sets": 2,
         "reps": 8,
-        "load": 27.5,
+        "load": 0,
+        "note": "Step più basso"
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": 0,
+        "note": "Step più basso"
+       },
+       {
+        "sets": 1,
+        "reps": 8,
+        "load": 0,
         "note": ""
        }
       ],
-      "rpe": "7-9",
-      "note": "Riduci la profondità se il fastidio supera 2/10"
+      "rpe": "7",
+      "note": "Piede davanti sullo step: prima si abbassa lo step, poi si carica. Scendi solo fin dove è comodo"
      },
      {
       "exId": "multipower",
@@ -125,41 +125,41 @@
       "note": "Il primo da tagliare se manca tempo"
      },
      {
-      "exId": "atg_split",
+      "exId": "bulgaro",
       "weeks": [
        {
-        "sets": 2,
+        "sets": 3,
         "reps": 8,
-        "load": 0,
+        "load": 30,
         "note": ""
        },
        {
-        "sets": 2,
+        "sets": 3,
+        "reps": 9,
+        "load": 30,
+        "note": ""
+       },
+       {
+        "sets": 3,
         "reps": 10,
-        "load": 0,
+        "load": 30,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 8,
+        "load": 32.5,
         "note": ""
        },
        {
         "sets": 2,
         "reps": 8,
-        "load": 5,
-        "note": ""
-       },
-       {
-        "sets": 2,
-        "reps": 8,
-        "load": 7.5,
-        "note": ""
-       },
-       {
-        "sets": 1,
-        "reps": 8,
-        "load": 0,
+        "load": 27.5,
         "note": ""
        }
       ],
-      "rpe": "7",
-      "note": "Scendi solo fin dove è comodo"
+      "rpe": "7-9",
+      "note": "Riduci la profondità se il fastidio supera 2/10"
      },
      {
       "exId": "rev_nordic",
@@ -199,79 +199,41 @@
       "note": "Asciugamano arrotolato sotto le caviglie"
      },
      {
-      "exId": "aperture",
+      "exId": "adduttori",
       "weeks": [
        {
         "sets": 2,
         "reps": 12,
-        "load": 59,
-        "note": "Una tacca sopra 53: se non è 59 correggi"
+        "load": 120,
+        "note": "Circa: tacca più vicina"
        },
        {
         "sets": 2,
-        "reps": 13,
-        "load": 59,
-        "note": "Una tacca sopra 53: se non è 59 correggi"
+        "reps": 12,
+        "load": 143,
+        "note": ""
        },
        {
         "sets": 2,
         "reps": 14,
-        "load": 59,
-        "note": "Una tacca sopra 53: se non è 59 correggi"
+        "load": 143,
+        "note": ""
        },
        {
         "sets": 2,
         "reps": 12,
-        "load": 65,
-        "note": "Due tacche sopra 53: se non è 65 correggi"
+        "load": 156,
+        "note": ""
        },
        {
         "sets": 1,
         "reps": 12,
-        "load": 53,
-        "note": ""
+        "load": 120,
+        "note": "Circa: tacca più vicina"
        }
       ],
       "rpe": "9-10",
-      "note": ""
-     },
-     {
-      "exId": "copenhagen",
-      "weeks": [
-       {
-        "sets": 2,
-        "reps": 15,
-        "load": null,
-        "note": "Per ora saltalo",
-        "skip": true
-       },
-       {
-        "sets": 2,
-        "reps": 15,
-        "load": null,
-        "note": ""
-       },
-       {
-        "sets": 2,
-        "reps": 20,
-        "load": null,
-        "note": ""
-       },
-       {
-        "sets": 2,
-        "reps": 20,
-        "load": null,
-        "note": ""
-       },
-       {
-        "sets": 1,
-        "reps": 15,
-        "load": null,
-        "note": ""
-       }
-      ],
-      "rpe": "",
-      "note": "Secondi per lato, ginocchio sulla panca. Solo con fastidio a 2/10 o meno"
+      "note": "Ritorno in 3 s. Solo con fastidio a 2/10 o meno"
      }
     ]
    },
@@ -355,41 +317,41 @@
       "note": ""
      },
      {
-      "exId": "rematore_man",
+      "exId": "pulley",
       "weeks": [
        {
         "sets": 3,
-        "reps": 6,
-        "load": 40,
+        "reps": 10,
+        "load": null,
+        "note": "Da calibrare"
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": null,
         "note": ""
        },
        {
         "sets": 3,
-        "reps": 7,
-        "load": 40,
+        "reps": 12,
+        "load": null,
         "note": ""
        },
        {
         "sets": 3,
-        "reps": 8,
-        "load": 40,
-        "note": ""
-       },
-       {
-        "sets": 3,
-        "reps": 6,
-        "load": 42.5,
-        "note": ""
+        "reps": 10,
+        "load": null,
+        "note": "+1 tacca"
        },
        {
         "sets": 2,
-        "reps": 6,
-        "load": 35,
+        "reps": 10,
+        "load": null,
         "note": ""
        }
       ],
-      "rpe": "7-9",
-      "note": ""
+      "rpe": "8-9",
+      "note": "Alternato alle croci. Busto fermo, avanti lascia andare le scapole"
      },
      {
       "exId": "alzate_y",
@@ -496,6 +458,43 @@
         "sets": 1,
         "reps": 7,
         "load": 25,
+        "note": ""
+       }
+      ],
+      "rpe": "9-10",
+      "note": ""
+     },
+     {
+      "exId": "crunch_cavo",
+      "weeks": [
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": "Da calibrare"
+       },
+       {
+        "sets": 3,
+        "reps": 11,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 12,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 3,
+        "reps": 10,
+        "load": null,
+        "note": "Più peso"
+       },
+       {
+        "sets": 1,
+        "reps": 10,
+        "load": null,
         "note": ""
        }
       ],
@@ -621,45 +620,6 @@
       "note": ""
      },
      {
-      "exId": "reverse_squat",
-      "weeks": [
-       {
-        "sets": 2,
-        "reps": 8,
-        "load": null,
-        "note": "Solo dal terzo giro: per ora saltalo",
-        "skip": true
-       },
-       {
-        "sets": 2,
-        "reps": 8,
-        "load": null,
-        "note": "Solo dal terzo giro: per ora saltalo",
-        "skip": true
-       },
-       {
-        "sets": 2,
-        "reps": 8,
-        "load": null,
-        "note": "Leggero, da calibrare"
-       },
-       {
-        "sets": 2,
-        "reps": 10,
-        "load": null,
-        "note": ""
-       },
-       {
-        "sets": 1,
-        "reps": 8,
-        "load": null,
-        "note": ""
-       }
-      ],
-      "rpe": "9-10",
-      "note": ""
-     },
-     {
       "exId": "hyper",
       "weeks": [
        {
@@ -734,41 +694,79 @@
       "note": "Alternata all'hyperextension"
      },
      {
-      "exId": "adduttori",
+      "exId": "copenhagen",
       "weeks": [
        {
         "sets": 2,
-        "reps": 12,
-        "load": 120,
-        "note": "Circa: tacca più vicina"
+        "reps": 15,
+        "load": null,
+        "note": "Per ora saltalo",
+        "skip": true
        },
        {
         "sets": 2,
-        "reps": 12,
-        "load": 143,
+        "reps": 15,
+        "load": null,
         "note": ""
        },
        {
         "sets": 2,
-        "reps": 14,
-        "load": 143,
+        "reps": 20,
+        "load": null,
         "note": ""
        },
        {
         "sets": 2,
-        "reps": 12,
-        "load": 156,
+        "reps": 20,
+        "load": null,
         "note": ""
        },
        {
         "sets": 1,
+        "reps": 15,
+        "load": null,
+        "note": ""
+       }
+      ],
+      "rpe": "",
+      "note": "Secondi per lato, ginocchio sulla panca. Solo con fastidio a 2/10 o meno"
+     },
+     {
+      "exId": "aperture",
+      "weeks": [
+       {
+        "sets": 2,
         "reps": 12,
-        "load": 120,
-        "note": "Circa: tacca più vicina"
+        "load": 59,
+        "note": "Una tacca sopra 53: se non è 59 correggi"
+       },
+       {
+        "sets": 2,
+        "reps": 13,
+        "load": 59,
+        "note": "Una tacca sopra 53: se non è 59 correggi"
+       },
+       {
+        "sets": 2,
+        "reps": 14,
+        "load": 59,
+        "note": "Una tacca sopra 53: se non è 59 correggi"
+       },
+       {
+        "sets": 2,
+        "reps": 12,
+        "load": 65,
+        "note": "Due tacche sopra 53: se non è 65 correggi"
+       },
+       {
+        "sets": 1,
+        "reps": 12,
+        "load": 53,
+        "note": ""
        }
       ],
       "rpe": "9-10",
-      "note": "Ritorno in 3 s. Solo con fastidio a 2/10 o meno"
+      "note": "Alternate al Copenhagen"
      }
     ]
    },
@@ -1229,35 +1227,75 @@
       "note": ""
      },
      {
-      "exId": "crunch_cavo",
+      "exId": "hyper_lomb",
       "weeks": [
        {
-        "sets": 3,
+        "sets": 2,
         "reps": 10,
-        "load": null,
-        "note": "Da calibrare"
+        "load": 0,
+        "note": "Per ora saltalo",
+        "skip": true
        },
        {
-        "sets": 3,
+        "sets": 2,
+        "reps": 10,
+        "load": 0,
+        "note": ""
+       },
+       {
+        "sets": 2,
         "reps": 11,
-        "load": null,
+        "load": 0,
         "note": ""
        },
        {
-        "sets": 3,
+        "sets": 2,
         "reps": 12,
-        "load": null,
+        "load": 0,
         "note": ""
-       },
-       {
-        "sets": 3,
-        "reps": 10,
-        "load": null,
-        "note": "Più peso"
        },
        {
         "sets": 1,
         "reps": 10,
+        "load": 0,
+        "note": ""
+       }
+      ],
+      "rpe": "7",
+      "note": "Cuscino un po' più alto: scendi arrotondando la schiena in 3 s, in alto fermati in linea"
+     },
+     {
+      "exId": "reverse_squat",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": null,
+        "note": "Solo dal terzo giro: per ora saltalo",
+        "skip": true
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": null,
+        "note": "Solo dal terzo giro: per ora saltalo",
+        "skip": true
+       },
+       {
+        "sets": 2,
+        "reps": 8,
+        "load": null,
+        "note": "Leggero, da calibrare"
+       },
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 8,
         "load": null,
         "note": ""
        }
@@ -1736,6 +1774,34 @@
    "mediaUrl": "",
    "notes": "Ripetizioni per lato. Carico 0 = corpo libero"
   },
+  "hyper_lomb": {
+   "id": "hyper_lomb",
+   "name": "Hyperextension lombare",
+   "aliases": [
+    "hyperextension lombare",
+    "iperestensioni lombari"
+   ],
+   "primary": [
+    "Lombari"
+   ],
+   "secondary": [
+    "Glutei",
+    "Femorali"
+   ],
+   "type": "iso",
+   "equip": "corpo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 2.5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": "Carico 0 = corpo libero",
+   "anim": "hyper"
+  },
   "leg_curl": {
    "id": "leg_curl",
    "name": "Leg curl seduto",
@@ -1871,6 +1937,31 @@
    "mediaUrl": "",
    "notes": "Panca a 7. Carico per manubrio"
   },
+  "pulley": {
+   "id": "pulley",
+   "name": "Pulley (rematore al cavo basso)",
+   "aliases": [],
+   "primary": [
+    "Dorsali",
+    "Trapezi"
+   ],
+   "secondary": [
+    "Bicipiti",
+    "Deltoidi posteriori"
+   ],
+   "type": "multi",
+   "equip": "cavo",
+   "unit": "kg",
+   "bw": false,
+   "loadType": "load",
+   "step": 5,
+   "bar": null,
+   "tempo": null,
+   "rest": null,
+   "validFrom": null,
+   "mediaUrl": "",
+   "notes": ""
+  },
   "pullover": {
    "id": "pullover",
    "name": "Pullover cavo alto",
@@ -1955,34 +2046,6 @@
    "loadType": "load",
    "step": 5,
    "bar": 20,
-   "tempo": null,
-   "rest": null,
-   "validFrom": null,
-   "mediaUrl": "",
-   "notes": ""
-  },
-  "rematore_man": {
-   "id": "rematore_man",
-   "name": "Rematore manubrio",
-   "aliases": [
-    "rematore",
-    "rematore singolo"
-   ],
-   "primary": [
-    "Dorsali"
-   ],
-   "secondary": [
-    "Deltoidi posteriori",
-    "Bicipiti",
-    "Trapezi"
-   ],
-   "type": "multi",
-   "equip": "manubri",
-   "unit": "kg",
-   "bw": false,
-   "loadType": "load",
-   "step": 2.5,
-   "bar": null,
    "tempo": null,
    "rest": null,
    "validFrom": null,
