@@ -1,6 +1,6 @@
 {
  "app": "palestra-scheda",
- "version": 3,
+ "version": 4,
  "updated": "30 dic 2026",
  "program": {
   "id": "blocco6",
@@ -13,6 +13,43 @@
     "name": "Legs",
     "kind": "Volume",
     "items": [
+     {
+      "exId": "copenhagen",
+      "rpe": "5-6",
+      "note": "Riscaldamento leggero: secondi per lato, ginocchio sulla panca. Solo con fastidio a 2/10 o meno",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 20,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 20,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 15,
+        "load": null,
+        "note": ""
+       }
+      ]
+     },
      {
       "exId": "leg_curl",
       "weeks": [
@@ -204,18 +241,6 @@
        {
         "sets": 2,
         "reps": 12,
-        "load": 120,
-        "note": "Circa: tacca più vicina"
-       },
-       {
-        "sets": 2,
-        "reps": 12,
-        "load": 143,
-        "note": ""
-       },
-       {
-        "sets": 2,
-        "reps": 14,
         "load": 143,
         "note": ""
        },
@@ -226,14 +251,26 @@
         "note": ""
        },
        {
+        "sets": 2,
+        "reps": 13,
+        "load": 156,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": 156,
+        "note": ""
+       },
+       {
         "sets": 1,
         "reps": 12,
-        "load": 120,
-        "note": "Circa: tacca più vicina"
+        "load": 143,
+        "note": ""
        }
       ],
-      "rpe": "9-10",
-      "note": "Ritorno in 3 s. Solo con fastidio a 2/10 o meno"
+      "rpe": "7-8",
+      "note": "Ritorno in 3 s. Con fastidio a 2/10 scendi a circa 120, da 3 in su salta"
      }
     ]
    },
@@ -509,6 +546,43 @@
     "kind": "Forza",
     "items": [
      {
+      "exId": "copenhagen",
+      "rpe": "5-6",
+      "note": "Riscaldamento leggero: secondi per lato, ginocchio sulla panca. Solo con fastidio a 2/10 o meno",
+      "weeks": [
+       {
+        "sets": 2,
+        "reps": 10,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 15,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 20,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 2,
+        "reps": 20,
+        "load": null,
+        "note": ""
+       },
+       {
+        "sets": 1,
+        "reps": 15,
+        "load": null,
+        "note": ""
+       }
+      ]
+     },
+     {
       "exId": "goblet",
       "weeks": [
        {
@@ -694,44 +768,6 @@
       "note": "Alternata all'hyperextension"
      },
      {
-      "exId": "copenhagen",
-      "weeks": [
-       {
-        "sets": 2,
-        "reps": 15,
-        "load": null,
-        "note": "Per ora saltalo",
-        "skip": true
-       },
-       {
-        "sets": 2,
-        "reps": 15,
-        "load": null,
-        "note": ""
-       },
-       {
-        "sets": 2,
-        "reps": 20,
-        "load": null,
-        "note": ""
-       },
-       {
-        "sets": 2,
-        "reps": 20,
-        "load": null,
-        "note": ""
-       },
-       {
-        "sets": 1,
-        "reps": 15,
-        "load": null,
-        "note": ""
-       }
-      ],
-      "rpe": "",
-      "note": "Secondi per lato, ginocchio sulla panca. Solo con fastidio a 2/10 o meno"
-     },
-     {
       "exId": "aperture",
       "weeks": [
        {
@@ -766,7 +802,7 @@
        }
       ],
       "rpe": "9-10",
-      "note": "Alternate al Copenhagen"
+      "note": ""
      }
     ]
    },

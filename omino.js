@@ -570,5 +570,5 @@
     return true;
   }
   const has = id => !!(window.OminoDefs || {})[id];
-  window.Omino = { mount, has, LEN, dir, angOf, add, mul, lerpP };
+  window.Omino = { mount, has, LEN, dir, angOf, add, mul, lerpP, sideJoints, poseAt };
 })();

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.11.0';
+  const VERSION = '1.12.0';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -167,10 +167,14 @@
   function animBox(exId, small) {
     const ex = S.exercises[exId];
     if (!window.Anim || !Anim.has(exId, ex && ex.anim)) return '';
-    return `<div class="anim-box ${small === 'mini' ? 'mini' : small ? 'small' : ''}" data-anim="${esc(exId)}"></div>`;
+    return `<div class="anim-box ${small === 'mini' ? 'mini' : small ? 'small' : ''}" data-anim="${esc(exId)}"></div>${small === 'mini' ? '' : viewChips()}`;
   }
+  /** Vista delle animazioni: in prospettiva (predefinita) o di lato. La scelta vale per tutti gli esercizi. */
+  const animView = () => S && S.settings && S.settings.animView === 'side' ? 'side' : 'persp';
+  function viewChips() { return `<div class="chips anim-view">${[['persp', 'Prospettiva'], ['side', 'Disegno piano']].map(([v, l]) => `<button class="chip ${animView() === v ? 'on' : ''}" data-act="animView" data-v="${v}">${l}</button>`).join('')}</div>`; }
   function mountAnims(root) {
     if (!window.Anim) return;
+    Anim.view = animView();
     $$('[data-anim]', root).forEach(el => { if (el.dataset.mounted) return; el.dataset.mounted = '1'; const ex = S.exercises[el.dataset.anim]; Anim.mount(el, el.dataset.anim, { key: ex && ex.anim }); });
   }
   function destroyCharts() { charts.forEach(c => { try { c.destroy(); } catch (e) {} }); charts = []; }
@@ -2094,6 +2098,11 @@
     sessToggle(el) { const i = +el.dataset.e; ui.sessOpen = ui.sessOpen === i ? null : i; ui.sessionMenu = null; haptic(); renderKeepScroll();
       if (ui.sessOpen === i) setTimeout(() => { const c = $('#ex-' + i); if (c && c.getBoundingClientRect().top < 70) c.scrollIntoView({ behavior: 'smooth' }); }, 30); },
     previewDay(el) { ui.preview = el.dataset.day; ui.previewOpen = null; render(); window.scrollTo(0, 0); },
+    animView(el) {
+      S.settings.animView = el.dataset.v; save(); haptic();
+      $$('.anim-view .chip').forEach(c => c.classList.toggle('on', c.dataset.v === el.dataset.v));
+      $$('[data-anim]').forEach(b => { b.innerHTML = ''; delete b.dataset.mounted; }); mountAnims(document);
+    },
     previewToggle(el) { const k = +el.dataset.k; ui.previewOpen = ui.previewOpen === k ? null : k; haptic(); renderKeepScroll(); },
     previewBack() { ui.preview = null; render(); window.scrollTo(0, 0); },
     toggleSetNote(el) {
