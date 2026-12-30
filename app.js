@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const L = window.Logic, D = window.Data;
-  const VERSION = '1.10.0';
+  const VERSION = '1.11.0';
   const NAT = window.Native && window.Native.isNative ? window.Native : null;
   let dlBusy = false, dlPct = -1, waitInstallPerm = false;
   const fmt = L.fmt;
@@ -140,6 +140,8 @@
   function restFor(ex) { return (ex && ex.rest) || (S.settings.rest && S.settings.rest[ex && ex.type]) || 120; }
   function program() { return S.programs.find(p => S.block && p.id === S.block.programId) || S.programs[0]; }
   function bw() { return Number(S.settings.bodyweight) || L.bodyweightAt(S, L.todayISO()) || 0; }
+  /** Esercizi previsti in quella settimana: una settimana con skip: true non li propone (es. esercizi che entrano più avanti). */
+  function weekItems(d, wk) { return d.items.filter(it => { const t = it.weeks[wk - 1] || it.weeks[it.weeks.length - 1]; return !(t && t.skip); }); }
   function dayDone(dayId, week) { return S.sessions.some(s => !s.imported && s.dayId === dayId && s.week === week); }
   function nextDayId() {
     const p = program(); if (!p) return null;
@@ -231,7 +233,7 @@
   }
   function estMinutes(day, wk) {
     let sec = 0;
-    for (const it of day.items) {
+    for (const it of weekItems(day, wk)) {
       const ex = S.exercises[it.exId]; const t = it.weeks[wk - 1] || it.weeks[0] || { sets: 3 };
       sec += (t.sets || 3) * (restFor(ex) + 40);
     }
@@ -693,7 +695,7 @@
         <svg class="deco" viewBox="0 0 150 150" aria-hidden="true"><circle cx="92" cy="58" r="50" fill="${st.bg === C.yellow ? C.white : C.yellow}" opacity="${st.bg === C.yellow ? .5 : 1}"/></svg>
         ${pictoSVG(dayIcon(next), st.bg === C.yellow ? C.navy : C.navy, st.bg === C.red ? C.white : C.red, 'hero-picto')}
         <div class="k">Prossimo allenamento</div><div class="t">${esc(next.name)}</div>
-        <div class="s">${esc(next.kind || '')}${next.kind ? ' · ' : ''}${next.items.length} esercizi · circa ${estMinutes(next, wk)} min</div>
+        <div class="s">${esc(next.kind || '')}${next.kind ? ' · ' : ''}${weekItems(next, wk).length} esercizi · circa ${estMinutes(next, wk)} min</div>
         <div class="go">Vedi e inizia ${ICON.arrow}</div></div>`;
     } else {
       hero = `<div class="hero libero">${heroDeco('libero')}<div class="k">Settimana ${wk} completata</div><div class="t">Fatto</div>
@@ -705,7 +707,7 @@
       return `<div class="tile pic ${done ? 'done' : ''}" style="background:${st.bg};color:${st.fg};border-color:transparent" data-act="previewDay" data-day="${d.id}">
         ${done ? `<span class="tick">${ICON.check}</span>` : ''}
         ${pictoSVG(dayIcon(d), st.fg, st.ac)}
-        <div><div class="nm">${esc(d.name)}</div><div class="sub" style="color:inherit;opacity:.85">${esc(d.kind || '')}${d.kind ? ' · ' : ''}${d.items.length} esercizi</div></div></div>`;
+        <div><div class="nm">${esc(d.name)}</div><div class="sub" style="color:inherit;opacity:.85">${esc(d.kind || '')}${d.kind ? ' · ' : ''}${weekItems(d, wk).length} esercizi</div></div></div>`;
     };
     const free = DAY_STYLE.free;
     const tiles = p.days.map(tile).join('') + `<div class="tile pic" data-act="startDay" data-day="">${pictoSVG('free', free.fg, free.ac)}
@@ -730,7 +732,7 @@
     const st = dayStyle(d);
     const kind = dayKind(d);
     const done = dayDone(d.id, wk);
-    const items = d.items.map((it, k) => {
+    const items = weekItems(d, wk).map((it, k) => {
       const ex = S.exercises[it.exId] || { name: it.exId, loadType: 'load', type: 'multi' };
       const t = it.weeks[wk - 1] || it.weeks[it.weeks.length - 1];
       const open = ui.previewOpen === k;
@@ -766,7 +768,7 @@
           <polygon points="250,160 400,68 400,98 300,160" fill="${C.yellow}"/>
           <g stroke="${C.pink}" stroke-width="5" stroke-linecap="round"><path d="M300 20h46M318 34h56M330 48h30"/></g></svg>
         ${pictoSVG(dayIcon(d), C.white, C.yellow, 'gb-picto')}
-        <div class="gb-txt"><div class="gb-k">${esc(d.name)} · ${d.items.length} esercizi · ${estMinutes(d, wk)} min</div>
+        <div class="gb-txt"><div class="gb-k">${esc(d.name)} · ${weekItems(d, wk).length} esercizi · ${estMinutes(d, wk)} min</div>
           <div class="gb-t">Inizia<br>l'allenamento</div><div class="gb-m">${esc(motto(kind))}</div></div>
         <div class="gb-go">${ICON.arrow}</div>
       </div>
@@ -776,9 +778,14 @@
       <button class="btn primary block" data-act="startDay" data-day="${d.id}" style="margin-top:14px">Inizia l'allenamento</button>`;
   }
 
+  /** Il giorno di una seduta: prima nella scheda attiva, poi nelle precedenti, così le sedute vecchie tengono il nome. */
+  function dayById(id) {
+    if (!id) return null;
+    for (const p of [program(), ...S.programs]) { const d = p && p.days.find(d => d.id === id); if (d) return d; }
+    return null;
+  }
   function sessionTitle(s) {
-    const p = program();
-    const d = p && p.days.find(d => d.id === s.dayId);
+    const d = dayById(s.dayId);
     return d ? d.name : (s.label || 'Seduta libera');
   }
   function sessionRow(s) {
@@ -821,7 +828,7 @@
     const p = program();
     const day = p && p.days.find(d => d.id === dayId);
     const wk = S.block.currentWeek || 1;
-    const entries = day ? day.items.map(it => makeEntry(it.exId, it.weeks[wk - 1] || it.weeks[it.weeks.length - 1], it)) : [];
+    const entries = day ? weekItems(day, wk).map(it => makeEntry(it.exId, it.weeks[wk - 1] || it.weeks[it.weeks.length - 1], it)) : [];
     ui.preview = null; ui.noteOpen = {}; ui.sessOpen = null;
     S.active = { id: D.uid(), date: L.todayISO(), dayId: day ? day.id : null, week: day ? wk : null, startedAt: Date.now(), entries, notes: '', stretchOn: !!S.settings.interStretch, stretchLog: [] };
     unlockAudio();
@@ -1371,7 +1378,7 @@
       const items = d.items.map((it, ii) => {
         const ex = S.exercises[it.exId] || { name: it.exId, loadType: 'load' };
         const t = it.weeks[wk - 1] || it.weeks[it.weeks.length - 1];
-        const short = t ? (t.plan && t.plan.length ? planText(ex, t.plan) : `${t.sets} × ${t.reps || '?'}${t.load != null && (ex.loadType !== 'reps' || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}`) : '';
+        const short = t && t.skip ? 'Non in questa settimana' : t ? (t.plan && t.plan.length ? planText(ex, t.plan) : `${t.sets} × ${t.reps || '?'}${t.load != null && (ex.loadType !== 'reps' || t.load) ? ' · ' + loadLabel(ex, t.load) : ''}`) : '';
         const extra = [it.rpe ? 'RPE ' + it.rpe : '', t && t.note, it.note].filter(Boolean).join(' · ');
         return `<div class="sc-ex" ${ed ? `data-act="editItem" data-d="${di}" data-i="${ii}"` : ''}>
           <span class="sc-n" style="color:${[C.red, C.pink, C.orange].includes(st.bg) ? st.bg : C.orange}">${String(ii + 1).padStart(2, '0')}</span>
@@ -1382,7 +1389,7 @@
       return `<details class="sc-day" data-day="${d.id}" ${open ? 'open' : ''}>
         <summary><span class="sc-ic" style="background:${st.bg};color:${st.fg}">${pictoSVG(dayIcon(d), st.fg, st.ac)}</span>
           <div class="grow"><div class="sc-dn">${esc(d.name)}${done ? ' <span class="sc-done">fatto</span>' : ''}</div>
-          <div class="sc-dk">${esc(d.kind || '')}${d.kind ? ' · ' : ''}${d.items.length} ${d.items.length === 1 ? 'esercizio' : 'esercizi'} · circa ${estMinutes(d, wk)} min</div></div>
+          <div class="sc-dk">${esc(d.kind || '')}${d.kind ? ' · ' : ''}${weekItems(d, wk).length} ${weekItems(d, wk).length === 1 ? 'esercizio' : 'esercizi'} · circa ${estMinutes(d, wk)} min</div></div>
           <span class="sc-chev" aria-hidden="true"></span></summary>
         <div class="sc-body">${items || '<div class="empty">Nessun esercizio</div>'}
           ${ed ? `<div class="grid2" style="margin-top:10px"><button class="btn small" data-act="addItem" data-d="${di}">+ Esercizio</button><button class="btn small ghost" data-act="editDay" data-d="${di}">Modifica giorno</button></div>` : ''}</div>
@@ -1921,7 +1928,7 @@
     };
     openModal(`<div class="sheet-head"><h2>${esc(sessionTitle(s))}</h2><button class="btn icon small" data-act="closeModal">${ICON.x}</button></div>
       <div class="grid2"><div><label class="f">Data</label><input type="date" id="esDate" value="${s.date}"></div>
-      <div><label class="f">Giorno</label><select id="esDay"><option value="">${s.imported ? 'Storico' : 'Seduta libera'}</option>${p ? p.days.map(d => `<option value="${d.id}" ${d.id === s.dayId ? 'selected' : ''}>${esc(d.name)}</option>`).join('') : ''}</select></div></div>
+      <div><label class="f">Giorno</label><select id="esDay"><option value="">${s.imported ? 'Storico' : 'Seduta libera'}</option>${s.dayId && dayById(s.dayId) && !(p && p.days.some(d => d.id === s.dayId)) ? `<option value="${s.dayId}" selected>${esc(dayById(s.dayId).name)} (scheda precedente)</option>` : ''}${p ? p.days.map(d => `<option value="${d.id}" ${d.id === s.dayId ? 'selected' : ''}>${esc(d.name)}</option>`).join('') : ''}</select></div></div>
       <label class="f">Serie: carico x rip @RPE, separate da virgole (es. 85x5, 85x5@8)</label>
       ${s.entries.map((e, k) => `<div class="card tight"><b>${esc(exName(e.exId))}</b>${e.note ? `<div class="muted" style="font-size:14px">${esc(e.note)}</div>` : ''}${e.sets.some(x => x.note) ? `<div class="muted" style="font-size:13px">${e.sets.map((x, n) => x.note ? 'Serie ' + (n + 1) + ': ' + esc(x.note) : '').filter(Boolean).join(' · ')}</div>` : ''}
         <input type="text" id="es${k}" value="${esc(setsTxt(e))}" style="margin-top:6px">${e.sets.some(x => x.gap != null || x.rest != null) ? `<div class="muted" style="font-size:13px;margin-top:4px">Tempi: ${e.sets.map((x, n) => 'S' + (n + 1) + ' ' + (x.gap != null ? mmss(x.gap) : '–') + (x.rest != null ? ' (rec. ' + mmss(x.rest) + ')' : '')).join(' · ')}</div>` : ''}</div>`).join('')}
@@ -2275,6 +2282,7 @@
         const w = { sets: num($('#w' + k + 's').value) || 1, reps: num($('#w' + k + 'r').value), load: num($('#w' + k + 'l').value), note: $('#w' + k + 'n').value.trim() };
         const o = old[k];
         if (o && o.plan && o.sets === w.sets && o.reps === w.reps && o.load === w.load) w.plan = o.plan;
+        if (o && o.skip && o.sets === w.sets && o.reps === w.reps && o.load === w.load) w.skip = true;
         return w;
       });
       save(); closeModal(); render();

@@ -311,7 +311,7 @@
     dip: 'dip', dip_anelli: 'dip', dip_panca: 'dip',
     leg_curl: 'leg_curl', leg_curl_sdraiato: 'leg_curl', leg_ext: 'leg_ext', j_legext: 'leg_ext',
     hyper: 'hyper', j_hyper: 'hyper', back_ext_45: 'hyper', reverse_hyper: 'hyper',
-    bulgaro: 'bulgarian', j_bulgaro: 'bulgarian', bulgaro_cl: 'bulgarian|none', affondi_bil: 'lunge|none', affondi_man: 'lunge', affondi_camminati: 'lunge', step_up: 'lunge',
+    bulgaro: 'bulgarian', j_bulgaro: 'bulgarian', bulgaro_cl: 'bulgarian|none', affondi_bil: 'lunge|none', affondi_man: 'lunge', atg_split: 'lunge|none', affondi_camminati: 'lunge', step_up: 'lunge',
     rev_nordic: 'reverse_nordic',
     hip_thrust: 'hip_thrust', j_hip: 'hip_thrust|kb', hip_thrust_macchina: 'hip_thrust|none', hip_thrust_una_gamba: 'hip_thrust|none', glute_bridge: 'hip_thrust|none',
     chest_press: 'chest_press', j_chest: 'chest_press',
